@@ -25,6 +25,10 @@ const correctedCrop: Crop = {
 }
 
 export function exercisePoses(id: string, phase: 0 | 1): ExercisePose | undefined {
+  if (id === 'overhead-cable-triceps' || id === 'straight-bar-reverse-curl') {
+    return { image: '/exercise-poses/triceps-curl-male.png', columns: 2, rows: 2, x: phase,
+      y: id === 'overhead-cable-triceps' ? 0 : 1, aspect: 1 }
+  }
   const fullBodyRow = ['overhead-extension', 'walk'].indexOf(id)
   if (fullBodyRow >= 0) return { image: '/exercise-poses/full-body-corrections.png', columns: 2, rows: 2, x: phase, y: fullBodyRow, aspect: 1 }
   const correctedRow = ['hip-thrust', 'leg-curl', 'rear-delt-machine', 'hammer-curl'].indexOf(id)
@@ -35,10 +39,12 @@ export function exercisePoses(id: string, phase: 0 | 1): ExercisePose | undefine
   if (id === 'seated-triceps-extension') return { image: '/exercise-poses/seated-triceps-extension.png', columns: 2, rows: 1, x: phase, y: 0, aspect: 1 }
   if (id === 'pec-deck') return { image: '/exercise-poses/pec-deck-front.png', columns: 2, rows: 1, x: phase, y: 0, aspect: 1 }
   if (id === 'standing-single-leg-curl') return { image: '/exercise-poses/standing-single-leg-curl-v2.png', columns: 2, rows: 1, x: phase, y: 0, aspect: 1 }
+  if (id === 'face-pull') return { image: '/exercise-poses/upper-lower-2.png', columns: 2, rows: 4, x: phase, y: 0, aspect: 1.25 }
   const gym=gymExercise(id)
   if(gym?.sheet===13)return {image:'/exercise-poses/core-basics.png',columns:2,rows:4,x:phase,y:gym.row,aspect:1.5}
   if(gym)return {image:'/exercise-poses/gym-expansion-'+gym.sheet+'.webp',columns:2,rows:4,x:phase,y:gym.row,aspect:4/3}
   const added=programExercises.find(exercise=>exercise.id===id)
+  if (added && added.sheet >= 7) return { image: '/exercise-poses/upper-lower-' + (added.sheet - 6) + '.png', columns: 2, rows: 4, x: phase, y: added.row, aspect: 1.25 }
   if(added)return {image:'/exercise-poses/program-expansion-'+added.sheet+'.png',columns:2,rows:4,x:phase,y:added.row,aspect:4/3}
   if (id === 'french-press') return { image:'/exercise-poses/french-press-lying.png',columns:2,rows:1,x:phase,y:0 }
   const extra = additions.indexOf(id)

@@ -7,7 +7,7 @@ test-results/
 demo-results/
 .auth-dist/
 accounts-results/
-wardrobe-results/
+art-review-results/
 pets-results/
 stage-six-results/
 stage-seven-results/
@@ -25,3 +25,5 @@ programs-results/
 gym-results/
 
 builder-results/
+
+wardrobe-results/

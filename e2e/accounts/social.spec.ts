@@ -118,6 +118,7 @@ async function start(page: Page) {
   await selectLegacyProgram(page)
   await page.getByRole('button', { name: 'Usar rutina', exact: true }).click()
   await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Sugerido/ }).click()
   await expect(page.locator('.exercise-session')).toHaveCount(3)
   await expect.poll(async () => (await query("select id from public.training_items where owner=$1 and kind='session'", [first])).length).toBe(1)
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)

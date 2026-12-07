@@ -26,7 +26,7 @@ export function pilotItems(): Item[] {
     timezone: 'America/Buenos_Aires', companion: 'Dragón', starter: 'Dragón',
     cycle: { id: 'demo-current-cycle', routineId: 'demo-rocco', skipped: [], startedOn: '2026-11-16' },
     petPlans: [{ from: '2026-10-12', target: 5, companion: 'Dragón' }],
-    purchases: ['boca', 'gym-cap'], petOutfits: { Dragón: { top: 'boca', head: 'gym-cap' } },
+    purchases: ['pet-tiger'], petOutfits: { Dragón: { buddy: 'pet-tiger' } },
   }
   const items: Item[] = [
     { owner: 'local', kind: 'profile', id: 'self', version: 1, data: profile },

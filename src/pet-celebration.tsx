@@ -3,11 +3,10 @@ import { Companion } from './companion'
 import { stageIndex } from './pet-progress'
 import { petSources } from './pet-species'
 import { claimCelebration } from './celebration-state'
-import type { ShopGood } from './shop-catalog'
 
-export function PetCelebration({ owner, sessionId, name, xp, before, eligible, confirmed, outfit }: {
+export function PetCelebration({ owner, sessionId, name, xp, before, eligible, confirmed }: {
   owner: string; sessionId: string; name: string; xp: number; before?: number;
-  eligible: boolean; confirmed: boolean; outfit: ShopGood[]
+  eligible: boolean; confirmed: boolean
 }) {
   const evolvedStage = confirmed && before !== undefined && stageIndex(xp) > stageIndex(before) ? stageIndex(xp) : 0
   const [playing, play] = useState(false)
@@ -27,7 +26,7 @@ export function PetCelebration({ owner, sessionId, name, xp, before, eligible, c
   return <div className="victory-stage pet-celebration" data-celebrate={playing}
     data-species={petSources[name]} data-evolved={evolved}>
     <span className="victory-stars" aria-hidden="true">✦ ✧ ✦</span>
-    <Companion name={name} xp={xp} outfit={outfit}/>
+    <Companion name={name} xp={xp}/>
     {evolved && <p className="evolution-caption" role="status">¡Tu compañero evolucionó!</p>}
   </div>
 }

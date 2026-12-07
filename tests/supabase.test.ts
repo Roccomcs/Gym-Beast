@@ -27,7 +27,9 @@ beforeAll(async () => {
   await db.exec(await readFile(new URL('../supabase/migrations/202611140007_session_experience.sql', import.meta.url), 'utf8'))
   await db.exec(await readFile(new URL('../supabase/migrations/202611140008_magic_shop.sql', import.meta.url), 'utf8'))
   await db.exec(await readFile(new URL('../supabase/migrations/202611150009_gold_per_session.sql', import.meta.url), 'utf8'))
-  await db.exec(await readFile(new URL('../supabase/migrations/202611160010_retire_accessories.sql', import.meta.url), 'utf8'))
+  for (const file of ['202611160010_retire_accessories.sql', '202612060025_shop_biomes.sql']) {
+    await db.exec(await readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'))
+  }
 }, 15000)
 
 afterAll(() => db.close())
@@ -84,7 +86,7 @@ it('applies offline changes once, rewards only eligible sessions, and isolates a
   expect((await db.query('select xp, gold from public.session_rewards')).rows).toEqual([])
 }, 15000)
 
-it('vende los huevos disponibles y ambos accesorios sin cobrar dos veces', async () => {
+it('vende los huevos disponibles y familiares y biomas sin cobrar dos veces', async () => {
   const buyer = '61aab025-ecd7-418b-80cd-540eb85e0379'
   await db.exec('reset role')
   await db.query('insert into auth.users values ($1)', [buyer])
@@ -92,18 +94,18 @@ it('vende los huevos disponibles y ambos accesorios sin cobrar dos veces', async
   await db.exec('set role authenticated')
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [buyer])
   await db.query("select public.apply_change($1,'profile','self',0,$2)", [crypto.randomUUID(), { starter: 'Dragón', companion: 'Dragón' }])
-  for (const sku of ['gym-cap','retro-cap','egg:Cocodrilo','egg:Oso','egg:Lobo']) {
+  for (const sku of ['pet-tiger','biome:wolf','egg:Cocodrilo','egg:Oso','egg:Lobo']) {
     await db.query('select public.buy_pet_good($1)', [sku])
     await db.query('select public.buy_pet_good($1)', [sku])
   }
   await expect(db.query("select public.buy_pet_good('egg:Dragón')")).rejects.toThrow(/Invalid purchase/)
   await db.exec('reset role')
   const result = await db.query('select count(*)::int as goods, sum(price)::int as gold from public.pet_purchases where owner = $1', [buyer])
-  expect(result.rows).toEqual([{ goods: 5, gold: 745 }])
+  expect(result.rows).toEqual([{ goods: 5, gold: 940 }])
   await db.exec('set role authenticated')
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [buyer])
   expect((await db.query("select data -> 'purchases' as goods from public.training_items where kind = 'profile'")).rows)
-    .toEqual([{ goods: ['egg:Cocodrilo', 'egg:Lobo', 'egg:Oso', 'gym-cap', 'retro-cap'] }])
+    .toEqual([{ goods: ['biome:wolf', 'egg:Cocodrilo', 'egg:Lobo', 'egg:Oso', 'pet-tiger'] }])
 }, 15000)
 
 it('comprueba precios, propiedad y ranuras del bazar mágico', async () => {
@@ -113,7 +115,7 @@ it('comprueba precios, propiedad y ranuras del bazar mágico', async () => {
     catalog.map(({ id, price, slot }) => ({ id, price, slot })).sort((a, b) => Buffer.compare(Buffer.from(a.id), Buffer.from(b.id))),
   )
   await db.query('insert into auth.users values ($1)', [buyer])
-  await db.query("insert into public.session_rewards(owner,session_id,xp,gold) select $1,'magic-' || id,25,20 from generate_series(1,30) id", [buyer])
+  await db.query("insert into public.session_rewards(owner,session_id,xp,gold) select $1,'magic-' || id,25,20 from generate_series(1,35) id", [buyer])
   await db.exec('set role authenticated')
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [buyer])
   const apply = (version: number, data: object) =>
@@ -121,13 +123,13 @@ it('comprueba precios, propiedad y ranuras del bazar mágico', async () => {
   const profile = { starter: 'Dragón', companion: 'Dragón' }
   await apply(0, profile)
   await expect(apply(1, { ...profile, companion: 'Zorro' })).rejects.toThrow(/not owned/)
-  for (const sku of ['egg:Zorro', 'argentina', 'gym-cap']) await db.query('select public.buy_pet_good($1)', [sku])
-  await expect(apply(4, { ...profile, petOutfits: { Dragón: { head: 'argentina' } } })).rejects.toThrow(/invalid slot/)
-  await expect(apply(4, { ...profile, petOutfits: { Dragón: { head: 'gold-crown' } } })).rejects.toThrow(/not owned/)
-  const dressed = { Zorro: { top: 'argentina', head: 'gym-cap' } }
-  await apply(4, { ...profile, companion: 'Zorro', equipped: 'bandana', petGear: { Dragón: 'medalla' }, petOutfits: { Zorro: { ...dressed.Zorro, neck: 'gold-chain', face: 'sun-glasses', hands: 'box-gold' } } })
+  for (const sku of ['egg:Zorro', 'biome:wolf', 'pet-tiger']) await db.query('select public.buy_pet_good($1)', [sku])
+  await expect(apply(4, { ...profile, petOutfits: { Dragón: { buddy: 'biome:wolf' } } })).rejects.toThrow(/invalid slot/)
+  await expect(apply(4, { ...profile, petOutfits: { Dragón: { biome: 'biome:bear' } } })).rejects.toThrow(/not owned/)
+  const equipped = { Zorro: { biome: 'biome:wolf', buddy: 'pet-tiger' } }
+  await apply(4, { ...profile, companion: 'Zorro', equipped: 'bandana', petGear: { Dragón: 'medalla' }, petOutfits: { Zorro: { ...equipped.Zorro, top: 'boca', head: 'gym-cap' } } })
   expect((await db.query("select data->'petOutfits' outfits from public.training_items where kind='profile'")).rows)
-    .toEqual([{ outfits: dressed }])
+    .toEqual([{ outfits: equipped }])
 })
 
 it('limita las solicitudes, la aceptación y el bloqueo a las dos cuentas', async () => {

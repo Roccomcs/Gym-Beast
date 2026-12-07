@@ -1,10 +1,9 @@
 import type { PetVitals } from './pet-progress'
-import { outfitFor } from './shop-catalog'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Check, Coins, Sparkles } from 'lucide-react'
 import { toKg, fromKg, uid, type Exercise, type PerformedSet, type Profile } from './domain'
-import { recordSet, save, local, type Item, type Reward } from './store'
+import { recordSet, reduceWorkoutSets, save, local, type Item, type Reward } from './store'
 import { ExerciseArt, ExerciseTargets } from './library'
 import { ExerciseDemonstration } from './movement'
 import { PetCelebration } from './pet-celebration'
@@ -19,6 +18,7 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets }: {
   owner: string; profile: Profile; sessions: Item<'session'>[]; sets: Item<'set'>[]; rewards: Reward[]; pets: Map<string, PetVitals>
 }) {
   const { id } = useParams()
+  const navigate = useNavigate()
   const item = sessions.find(entry => entry.id === id)
   const previousIndex = useMemo(() => {
     const index = new Map<string, Item<'set'>[]>()
@@ -123,14 +123,14 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets }: {
     const fields = new FormData(event.currentTarget)
     const weight = fields.get('load')
     const next: PerformedSet = { ...existing?.data, sessionId: item!.id, exerciseId: exercise.id,
-      reps: Number(fields.get('reps')), kg: exercise.measure==='seconds'||weight === null||weight === '' ? null : toKg(Number(weight), profile.unit), done: true,
+      reps: Number(fields.get('reps')), kg: exercise.measure==='seconds'||weight === null||weight === '' ? null : toKg(Number(String(weight).replace(',', '.')), profile.unit), done: true,
       created: existing?.data.created ?? Date.now(), slot: index, type: existing?.data.type ?? exercise.type }
     const recordId=existing?.id??uid()
     void run(async () => {
       await recordSet(owner, recordId, next,
-        !existing && exercise.rest ? { id: item!.id, until: Date.now() + exercise.rest * 1000 } : undefined)
+        !existing?.data.done && exercise.rest ? { id: item!.id, until: Date.now() + exercise.rest * 1000 } : undefined)
       setCommitted(entries=>[...entries.filter(entry=>entry.id!==recordId),{owner,kind:'set',id:recordId,version:(existing?.version??0)+1,data:next}])
-      if (!existing && next.type !== 'warmup' && index + 1 >= count) {
+      if (!existing?.data.done && next.type !== 'warmup' && index + 1 >= count) {
         const nextExercise = session.exercises.slice(session.exercises.indexOf(exercise) + 1)
           .find(move => entriesByExercise(move).length < (move.sets ?? (previousSets(move).length || 1)))
         if (nextExercise) {
@@ -153,8 +153,7 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets }: {
     <PetCelebration key={item.id} owner={owner} sessionId={item.id} name={species}
       xp={reward && session.companionXpAtStart !== undefined ? session.companionXpAtStart + reward.xp : companionXp}
       before={session.companionXpAtStart} confirmed={!!reward}
-      eligible={!session.incomplete && logged.some(entry => entry.data.type !== 'warmup')}
-      outfit={outfitFor(profile, species)}/>
+      eligible={!session.incomplete && logged.some(entry => entry.data.type !== 'warmup')}/>
     <div className="victory-content">
       <p className="eyebrow">{session.title} · {clock(elapsed)}{session.deload && ' · Descarga'}</p>
       <h1>{session.incomplete ? 'Sesión incompleta' : 'Sesión completada'}</h1>
@@ -192,9 +191,11 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets }: {
         (!exercise.custom && /^curl unilateral$/i.test(exercise.name.trim()) && legacyPosteriorDay ? 'standing-single-leg-curl' : null)
       const saved = entriesByExercise(exercise)
       const last = previousSets(exercise)
-      const target = Math.max(1, exercise.sets ?? 0, last.length)
+      const target = session.setCounts?.[exercise.id] ?? Math.max(1, exercise.sets ?? 0, last.length)
       const rows = new Map(saved.map((entry, index) => [entry.data.slot ?? index, entry]))
-      const count = Math.max(target, extraRows[exercise.id] ?? 0, saved.length, ...Array.from(rows.keys(), index => index + 1))
+      const exerciseSets = [...visibleSets.values()].filter(entry => entry.data.exerciseId === exercise.id)
+      const count = Math.max(target, extraRows[exercise.id] ?? 0, saved.length,
+        ...Array.from(rows.keys(), index => index + 1), ...exerciseSets.map(entry => (entry.data.slot ?? -1) + 1))
       return <section className={'panel exercise-session' + (highlight === exercise.id ? ' exercise-arrival' : '')}
         key={exercise.id} id={'exercise-' + exercise.id} tabIndex={-1}>
         <h2>{legacyCablePullover ? 'Pullover en polea' : legacySupportedRow ? 'Remo T en máquina con pecho apoyado' : legacySeatedTriceps ? 'Extensión de tríceps sentado a dos manos' : legacyMachineCalf ? 'Gemelos sentado en máquina' : exercise.name}</h2>
@@ -207,30 +208,48 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets }: {
           const prior = last.find(entry => entry.data.slot === index)?.data ?? last[index]?.data
           const baseline = prior ? prior.kg :
             exercise.load === null ? null : toKg(exercise.load, exercise.unit ?? profile.unit)
-          const kg = existing ? existing.data.kg : baseline === null ? null : baseline * (session.deload ? .8 : 1)
-          const reps = existing?.data.reps ?? prior?.reps ?? exercise.min ?? ''
+          const draft = exerciseSets.find(entry => !entry.data.done && entry.data.slot === index)
+          const values = existing?.data ?? draft?.data
+          const kg = values ? values.kg : baseline === null ? null : baseline * (session.deload ? .8 : 1)
+          const reps = values?.reps ?? prior?.reps ?? exercise.min ?? ''
           return <form className={'quick-set' + (existing ? ' quick-set-done' : '')} key={index + ':' + (existing?.version ?? 'new') + ':' + kg + ':' + reps + ':' + profile.unit}
-            onSubmit={event => record(exercise, index, count, event, existing)}>
+            onSubmit={event => { if (existing) event.preventDefault(); else record(exercise, index, count, event, draft) }}>
             <span className="quick-index">{index + 1}</span>
-            {exercise.measure !== 'seconds' && <label>{exercise.mode==='assisted'?'Asistencia ('+profile.unit+')':profile.unit}<input name="load" type="number" min="0" step="any" inputMode="decimal"
-              defaultValue={kg === null ? '' : fromKg(kg, profile.unit)}/></label>}
-            <label>{exercise.measure === 'seconds' ? 'Segundos' : 'Reps'}<input name="reps" type="number" required min="1" max={exercise.measure === 'seconds' ? 86400 : 1000} inputMode="numeric" defaultValue={reps}/></label>
-            <button disabled={busy} className={existing ? 'secondary' : ''} aria-label={existing ? 'Guardar serie ' + (index + 1) : 'Registrar serie ' + (index + 1)}>
+            {exercise.measure !== 'seconds' && <label>{exercise.mode==='assisted'?'Asistencia ('+profile.unit+')':profile.unit}<input name="load" type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?"
+              readOnly={!!existing} defaultValue={kg === null ? '' : fromKg(kg, profile.unit)}/></label>}
+            <label>{exercise.measure === 'seconds' ? 'Segundos' : 'Reps'}<input name="reps" type="number" required min="1" max={exercise.measure === 'seconds' ? 86400 : 1000} inputMode="numeric" readOnly={!!existing} defaultValue={reps}/></label>
+            <button type={existing ? 'button' : 'submit'} disabled={busy} aria-pressed={!!existing}
+              aria-label={(existing ? 'Desmarcar serie ' : 'Registrar serie ') + (index + 1)}
+              onClick={existing ? () => void run(async () => {
+                const data = { ...existing.data, done: false, slot: index }
+                await recordSet(owner, existing.id, data)
+                setCommitted(entries => [...entries.filter(entry => entry.id !== existing.id),
+                  { ...existing, version: existing.version + 1, data }])
+              }) : undefined}>
               <Check aria-hidden="true" size={18}/>
             </button>
           </form>
         })}
-        {count < 100 && <button type="button" className="secondary add-set" onClick={() => setExtraRows(current => ({
-          ...current, [exercise.id]: count + 1,
-        }))}>+ Serie</button>}
+        <div className="workout-series-controls">
+          <button type="button" className="secondary add-set" disabled={busy} onClick={() => void run(async () => {
+            await reduceWorkoutSets(owner, item.id, exercise.id, count - 1)
+            setCommitted(entries => entries.filter(entry => entry.data.exerciseId !== exercise.id || (count > 1 && entry.data.slot !== count - 1)))
+            setExtraRows(current => ({ ...current, [exercise.id]: count - 1 }))
+          })}>{count === 1 ? 'Eliminar ejercicio' : '− Serie'}</button>
+          <button type="button" className="secondary add-set" disabled={busy || count >= 100}
+            onClick={() => setExtraRows(current => ({ ...current, [exercise.id]: count + 1 }))}>+ Serie</button>
+        </div>
       </section>
     })}
     {message && <p role="alert">{message}</p>}
-    <button className="finish-workout" disabled={busy || !logged.some(entry => entry.data.type !== 'warmup')} onClick={() => void run(async () => {
+    {!session.exercises.length ? <button className="finish-workout secondary" disabled={busy} onClick={() => void run(async () => {
+      await save(owner, 'session', item.id, { ...session, ended: Date.now(), incomplete: true, restUntil: undefined, pausedRest: undefined })
+      navigate('/entrenar', { replace: true })
+    })}>Descartar entrenamiento</button> : <button className="finish-workout" disabled={busy || !logged.some(entry => entry.data.type !== 'warmup')} onClick={() => void run(async () => {
       const done = new Set(logged.filter(entry => entry.data.type !== 'warmup').map(entry => entry.data.exerciseId))
       await save(owner, 'session', item.id, { ...session, ended: Date.now(),
         omitted: session.exercises.filter(move => !done.has(move.id)).map(move => move.id), restUntil: undefined, pausedRest: undefined })
-    })}>Finalizar entrenamiento</button>
+    })}>Finalizar entrenamiento</button>}
   </>
 }
 

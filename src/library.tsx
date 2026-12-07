@@ -3,8 +3,8 @@ import { Dumbbell } from 'lucide-react'
 import { type catalog, type Exercise } from './domain'
 import { exercisePoses, poseStyle, poseAspect } from './exercise-poses'
 import { muscleGroups as groups, type Muscle, type Gear } from './exercise-meta'
-import {gymAnatomy,gymExerciseIds} from './gym-exercises'
-import {programAnatomy,programExerciseIds} from './program-exercises'
+import {gymAnatomy} from './gym-exercises'
+import {programAnatomy} from './program-exercises'
 
 export const anatomy: Record<typeof catalog[number][0], [Gear, Muscle, ...Muscle[]]> = {
   ...programAnatomy,
@@ -59,36 +59,19 @@ export const anatomy: Record<typeof catalog[number][0], [Gear, Muscle, ...Muscle
   'push-up': ['Peso corporal', 'Pecho', 'Tríceps', 'Hombros'],
   'bodyweight-squat': ['Peso corporal', 'Cuádriceps', 'Glúteos'],
 }
-const exerciseSheets = [
-  ['bench-smith', 'bench-dumbbell', 'incline-dumbbell', 'fly', 'dip', 'pushdown', 'pull-up', 'pulldown', 'curl'],
-  ['smith-squat', 'deadlift', 'leg-press', 'lateral-raise', '', 'hip-thrust', '', 'plank', 'walk'],
-  ['close-pulldown', 't-row', 'pullover', 'rear-delt-machine', 'incline-curl', 'barbell-curl', 'hammer-curl', 'glute-press', 'long-lunge'],
-  ['walking-lunge', 'lying-curl', 'pec-deck', 'front-raise', 'french-press', 'leg-extension', 'abductor', 'low-row', 'overhead-extension'],
-  ['calf-raise', 'leg-curl', 'quad-press'],
-]
-const original = ['bench-barbell', 'squat', 'wide-pulldown', 'barbell-row']
-
 export function ExerciseArt({ id }: { id: string | null }) {
-  if (id && (gymExerciseIds.has(id)||programExerciseIds.has(id)||['overhead-press', 'romanian-deadlift', 'inverted-row', 'push-up', 'bodyweight-squat', 'french-press', 'standing-single-leg-curl', 'pec-deck', 'seated-triceps-extension', 'supported-t-row', 'overhead-extension', 'walk', 'hip-thrust', 'leg-curl', 'rear-delt-machine', 'hammer-curl', 'pulldown', 'wide-pulldown', 'close-pulldown'].includes(id))) {
-    const art = exercisePoses(id,0)!
-    return <span className="exercise-sprite exercise-atlas" aria-hidden="true" style={{position:'relative',overflow:'hidden',background:'none',aspectRatio:poseAspect(art)}}>
-      <span className="demo-illustration" style={{...poseStyle(art),position:'absolute',top:0,clipPath:id==='hanging-knee-raise'||id==='ab-wheel'?'inset(5% 0 0)':undefined}}/>
-    </span>
-  }
-  const originalIndex = original.indexOf(id ?? '')
-  if (originalIndex >= 0) return <span className="exercise-sprite" aria-hidden="true"
-    style={{ backgroundPosition: (originalIndex % 2 ? '100%' : '0%') + ' ' + (originalIndex >= 2 ? '100%' : '0%') }} />
-  const sheet = id ? exerciseSheets.findIndex(entries => entries.includes(id)) : -1
-  if (sheet < 0) return <span className="exercise-placeholder" aria-hidden="true"><Dumbbell /></span>
-  const index = exerciseSheets[sheet].indexOf(id!)
-  const rows = sheet === 4 ? 1 : 3
-  return <span className="exercise-sprite exercise-atlas" aria-hidden="true" style={{
-    backgroundImage: 'url(/exercise-atlas-' + (sheet + 1) + '.jpg)',
-    backgroundSize: '300% ' + (rows * 100) + '%',
-    backgroundPosition: (index % 3) * 50 + '% ' + (rows === 1 ? 0 : Math.floor(index / 3) * 50) + '%',
-  }} />
+  const art = id ? exercisePoses(id, 0) : undefined
+  if (!art) return <span className="exercise-placeholder" aria-hidden="true"><Dumbbell /></span>
+  return <span className="exercise-sprite exercise-atlas" aria-hidden="true"
+    style={{ position: 'relative', overflow: 'hidden', background: 'none', aspectRatio: poseAspect(art) }}>
+    <span className="demo-illustration" style={{
+      ...poseStyle(art), position: 'absolute', top: 0,
+      clipPath: id === 'hanging-knee-raise' || id === 'ab-wheel' ? 'inset(5% 0 0)' : undefined,
+    }}/>
+  </span>
 }
 const front: [Muscle, string][] = [
+  ['Antebrazos','12,58 22,56 17,68 8,68'], ['Antebrazos','58,56 68,58 72,68 63,68'],
   ['Hombros', '19,24 29,20 29,34 18,39'], ['Hombros','51,20 61,24 62,39 51,34'],
   ['Pecho','30,21 50,21 53,35 42,39 38,39 27,35'],
   ['Abdominales','31,39 49,39 48,59 32,59'],

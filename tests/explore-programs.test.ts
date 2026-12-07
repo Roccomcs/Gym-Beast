@@ -9,8 +9,8 @@ import {technique} from '../src/exercise-technique'
 import {existsSync} from 'node:fs'
 
 test('Explorar ofrece tres niveles con división de tres, cuatro y cinco días',()=>{
-  expect(explorePrograms.map(program=>program.days.length)).toEqual([3,4,5,5])
-  expect(explorePrograms.map(program=>program.cover)).toEqual([11,12,13,14])
+  expect(explorePrograms.map(program=>program.days.length)).toEqual([3,4,5,5,5])
+  expect(explorePrograms.map(program=>program.cover)).toEqual([11,12,13,14,13])
   for(const program of explorePrograms.filter(program=>!program.featured))for(const exercise of programRoutine(program).days.flatMap(day=>day.exercises)){
     expect(exercise.warning,exercise.original).toBeUndefined()
     expect(exercise.catalogId,exercise.original).toBeTruthy()
@@ -34,8 +34,8 @@ test('PHUL y PHAT conservan sus variantes y los bloques rápidos tienen su desca
   expect(phat.days.map(day=>day.exercises.length)).toEqual([8,7,8,9,10])
   for(const index of [2,3,4])expect(phat.days[index].exercises[0]).toMatchObject({sets:6,min:3,max:3,rest:90,guidance:expect.any(String)})
 })
-test('las 22 incorporaciones tienen identidad, dos poses, equipo, músculos e instrucciones',()=>{
-  expect(programExercises).toHaveLength(22)
+test('las incorporaciones tienen identidad, dos poses, equipo, músculos e instrucciones',()=>{
+  expect(programExercises).toHaveLength(33)
   expect(new Set(catalog.map(([id])=>id)).size).toBe(catalog.length)
   for(const exercise of programExercises){
     expect(technique[exercise.id]).toHaveLength(2)
@@ -68,4 +68,17 @@ test('DEV publica la división exacta de Rocco, con valores sugeridos y sin perd
  expect(routine.days[0].exercises[1]).toMatchObject({catalogId:'supported-t-row'})
  expect(routine.days[0].exercises[2]).toMatchObject({catalogId:'straight-arm-pulldown'})
  expect(existsSync('public/routine-covers/dev.svg')).toBe(true)
+})
+
+test('la nueva rutina conserva las variantes de las cinco referencias', () => {
+  const program = explorePrograms.find(item => item.name === 'Torso y pierna · 5 días')!
+  const days = programRoutine(program).days
+  expect(days.map(day => day.exercises.map(e => e.catalogId))).toEqual([
+    ['bench-barbell','incline-dumbbell','pec-deck','lateral-raise','pushdown','overhead-cable-triceps'],
+    ['pulldown','wide-cable-row','supported-t-row','incline-curl','hammer-curl','wrist-curl'],
+    ['leg-press','hack-squat','leg-curl','leg-extension','seated-calf-raise','machine-crunch'],
+    ['incline-barbell','bench-dumbbell','pec-deck','shoulder-press-machine','cable-lateral-raise','seated-triceps-extension'],
+    ['neutral-pulldown','close-cable-row','seated-face-pull','preacher-curl','cable-curl','straight-bar-reverse-curl'],
+  ])
+  expect(days.flatMap(day => day.exercises).every(e => e.sets === 3)).toBe(true)
 })

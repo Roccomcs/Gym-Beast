@@ -53,6 +53,7 @@ test('crear abre el día uno, selecciona varias imágenes y asigna la identidad 
  await page.reload()
  await page.getByRole('button',{name:'Usar rutina',exact:true}).click()
  await page.getByRole('button',{name:'Empezar',exact:true}).click()
+ await page.getByRole('dialog').getByRole('button', { name: /Sugerido/ }).click()
  await expect(page.locator('.exercise-session').first().getByLabel('kg',{exact:true}).first()).toHaveValue('62.5')
  await expect(page.locator('.exercise-session').first().getByLabel('Reps',{exact:true}).first()).toHaveValue('8')
  await noOverflow(page)

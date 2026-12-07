@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Droplets, Flame, Heart, Leaf, PawPrint, Radio, Sparkles } from 'lucide-react'
 import { Companion, companionStage } from './companion'
-import { FittedAccessory } from './fitted-accessory'
-import type { ShopGood } from './shop-catalog'
+import { FamiliarArt } from './familiar-art'
+import { biomeArt, type ShopGood } from './shop-catalog'
 import './habitat-motion.css'
 
 const habitats = {
@@ -23,11 +23,13 @@ export function Habitat({ name, displayName, xp, health, outfit, sceneFooter, sh
   const [animation, play] = useState(0)
   const [buddyReaction, petBuddy] = useState(0)
   const buddy = outfit?.find(item => item.slot === 'buddy')
+  const biome = outfit?.find(item => item.slot === 'biome')
   const { id, title, Effect } = habitats[name as keyof typeof habitats] ?? habitats.Dragón
   const { index, stage, next } = companionStage(name, xp)
   const percent = next ? 100 * (xp - stage.xp) / (next.xp - stage.xp) : 100
   return <section className="habitat panel" aria-label="Hábitat de tu mascota">
-    <div className="habitat-scene" data-phase={index} data-species={id}>
+    <div className="habitat-scene" data-phase={index} data-species={id}
+      style={biome ? { '--habitat-art': 'url(' + biomeArt(biome.art) + ')' } as CSSProperties : undefined}>
       <span className="habitat-weather" aria-hidden="true">
         {Array.from({ length: id === 'crocodile' ? 4 : 8 }, (_, index) =>
           <span className="habitat-weather-detail" key={index}/>)}
@@ -36,7 +38,7 @@ export function Habitat({ name, displayName, xp, health, outfit, sceneFooter, sh
         <span className={index > 0 && (id === 'dragon' || id === 'phoenix') ? 'pet-path pet-patrol' : 'pet-path'}>
           <span className="pet-motion">
             <span key={animation + ':' + index} className={animation ? 'pet-art pet-play' : 'pet-art'}>
-              <Companion name={name} xp={xp} outfit={outfit?.filter(item => item.slot !== 'buddy')}/>
+              <Companion name={name} xp={xp}/>
               {animation > 0 && <span className="habitat-effects" aria-hidden="true">
                 <Effect/><Effect/><Effect/>
               </span>}
@@ -47,13 +49,11 @@ export function Habitat({ name, displayName, xp, health, outfit, sceneFooter, sh
       {buddy && <button type="button" className="habitat-buddy" aria-label={'Jugar con ' + buddy.name}
         data-buddy-art={buddy.art} onClick={() => petBuddy(value => value + 1)}>
         <span className="buddy-reaction" key={buddy.id + buddyReaction} data-played={buddyReaction > 0}>
-          {buddy.art === 'fish' || buddy.art === 'tiger'
-            ? <Companion name={buddy.art === 'fish' ? 'Ajolote' : 'Tigre'} stage="bebé"/>
-            : <FittedAccessory item={buddy}/>}
+          <FamiliarArt item={buddy}/>
         </span>
       </button>}
       {preview && <div className="habitat-badge">{stage.name}</div>}
-      {preview && <span className="habitat-place">{title}</span>}
+      {preview && <span className="habitat-place">{biome?.name ?? title}</span>}
       {sceneFooter}
     </div>
     {!preview && <div className="habitat-details">

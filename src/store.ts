@@ -98,6 +98,33 @@ export async function recordSet(owner: string, id: string, data: PerformedSet, r
   })
 }
 
+export async function reduceWorkoutSets(owner: string, sessionId: string, exerciseId: string, count: number) {
+  await db.transaction('rw', db.items, db.operations, db.syncState, db.tombstones, async () => {
+    const session = await db.items.get([owner, 'session', sessionId]) as Item<'session'> | undefined
+    if (!session || session.data.ended) return
+    const rows = (await list(owner, 'set')).filter(row =>
+      row.data.sessionId === sessionId && row.data.exerciseId === exerciseId)
+      .sort((a, b) => a.data.created - b.data.created || a.id.localeCompare(b.id))
+    const state = await db.syncState.get(owner) ?? { owner, cursor: 0, nextOperation: 0 }
+    for (const [index, row] of rows.entries()) {
+      if (count && (row.data.slot ?? index) < count) continue
+      await db.items.delete([owner, 'set', row.id])
+      if (owner === local) continue
+      await db.tombstones.put({ owner, kind: 'set', id: row.id, version: row.version + 1 })
+      await db.operations.add({ owner, kind: 'set', id: row.id, base: row.version, op: uid(),
+        action: 'delete', sequence: ++state.nextOperation })
+    }
+    await db.syncState.put(state)
+    const setCounts = { ...session.data.setCounts }
+    if (count) setCounts[exerciseId] = count
+    else delete setCounts[exerciseId]
+    await save(owner, 'session', sessionId, {
+      ...session.data, setCounts, exercises: count ? session.data.exercises :
+        session.data.exercises.filter(exercise => exercise.id !== exerciseId),
+    })
+  })
+}
+
 export async function resolveConflict(operation: Operation, keepLocal: boolean) {
   if (!operation.conflict) return
   const { owner, kind, id, conflict } = operation

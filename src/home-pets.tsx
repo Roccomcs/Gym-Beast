@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { Profile } from './domain'
 import { initialVitals, type PetVitals } from './pet-progress'
 import { companions } from './pet-species'
+import { PotionBag } from './potion-bag'
 import { Habitat } from './habitat'
 import { outfitFor } from './shop-catalog'
 
-export function HomePets({ profile, pets, showStats = true }: { profile: Profile; pets: Map<string, PetVitals>; showStats?: boolean }) {
+export function HomePets({ profile, pets, showStats = true, gift, potionOwner }: { profile: Profile; pets: Map<string, PetVitals>; showStats?: boolean; gift?: ReactNode; potionOwner?: string }) {
   const owned = [profile.companion, ...companions.filter(name => name !== profile.companion &&
     (name === profile.starter || profile.purchases?.includes('egg:' + name)))]
   const shelf = useRef<HTMLDivElement>(null)
@@ -20,6 +21,7 @@ export function HomePets({ profile, pets, showStats = true }: { profile: Profile
       aria-current={page === index ? 'true' : undefined} onClick={() => select(index)}><span/></button>)}
   </div>
   return <section aria-label="Tus mascotas" className="home-pets">
+    {gift}
     <div className="home-pet-pages" ref={shelf} onScroll={event => {
       const node = event.currentTarget
       if (node.clientWidth) setPage(Math.round(node.scrollLeft / node.clientWidth))
@@ -28,7 +30,9 @@ export function HomePets({ profile, pets, showStats = true }: { profile: Profile
         const vitals = pets.get(name) ?? initialVitals
         return <div className="home-pet-page" key={name}>
           <Habitat name={name} displayName={profile.petNames?.[name]} xp={vitals.xp}
-            health={vitals.health} outfit={outfitFor(profile, name)} showStats={showStats} sceneFooter={page === index ? dots : undefined}/>
+            health={vitals.health} outfit={outfitFor(profile, name)} showStats={showStats} sceneFooter={<>{page === index ? dots : undefined}
+              {potionOwner && name === profile.companion && <PotionBag owner={potionOwner} profile={profile} health={vitals.health}/>}
+            </>}/>
         </div>
       })}
     </div>

@@ -55,4 +55,16 @@ export const explorePrograms:readonly Program[]=[
     recovery:'Espalda y bíceps; posterior de pierna; pecho, hombros y tríceps; cuádriceps y abductores; tren superior. Distribuí los cinco días según tu recuperación.',
     source:'',days:['','','','',''],titles:['Espalda y bíceps','Posterior de pierna','Pecho, hombros y tríceps','Cuádriceps y abductores','Tren superior'],
   },
+  {name:'Torso y pierna · 5 días',reference:'Rutina de las imágenes compartidas',level:'Avanzada',cover:13,
+    goal:'Cinco sesiones de hipertrofia con dos días de empuje, dos de tirón y uno de piernas y abdomen.',
+    equipment:'Gimnasio completo', progression:double, adaptation:'Seis ejercicios por día, con tres series de trabajo por ejercicio.',
+    recovery:'Distribuí los cinco días según tu recuperación.',source:'',
+    titles:['Pecho, hombros y tríceps','Espalda, bíceps y antebrazos','Pierna y abdomen','Pecho, hombros y tríceps','Espalda, bíceps y antebrazos'],
+    days:[
+      'Press banca 3x8-12\nPress inclinado mancuernas 3x8-12\nAperturas en máquina 3x10-15\nElevaciones laterales 3x12-15\nTríceps polea 3x10-15\nExtensión de tríceps sobre cabeza en polea 3x10-15',
+      'Jalón al pecho 3x8-12\nRemo en polea con agarre abierto 3x8-12\nRemo T en máquina con pecho apoyado 3x8-12\nCurl inclinado con mancuernas 3x10-12\nCurl martillo 3x10-12\nCurl de muñeca con barra 3x12-15',
+      'Prensa 3x8-12\nSentadilla hack en máquina 3x8-12\nCurl femoral sentado 3x10-15\nSillón de cuádriceps 3x10-15\nGemelos sentado en máquina 3x12-15\nCrunch abdominal en máquina 3x12-15',
+      'Press inclinado con barra 3x8-12\nPress banca mancuernas 3x8-12\nAperturas en máquina 3x10-15\nPress de hombros en máquina 3x8-12\nElevación lateral en polea 3x12-15\nExtensión de tríceps sentado a dos manos 3x10-15',
+      'Jalón al pecho con agarre neutro 3x8-12\nRemo en polea con agarre cerrado 3x8-12\nFace pull sentado con cuerda 3x10-15\nCurl predicador con barra EZ 3x10-12\nCurl de bíceps en polea 3x10-12\nCurl inverso con barra recta 3x10-15',
+    ]},
 ]

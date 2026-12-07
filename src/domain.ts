@@ -39,7 +39,7 @@ export const catalog = [
   ['long-lunge', 'Estocadas largas', 'estocadas largas manc'],
   ['walking-lunge', 'Estocadas ida y vuelta', 'estocadas ida y vuelta c manc'],
   ['lying-curl', 'Camilla de isquios', 'camilla isquio'],
-  ['pec-deck', 'Aperturas en máquina', 'aperturas pecho'],
+  ['pec-deck', 'Aperturas en máquina', 'aperturas pecho|pec deck|peck deck|pec-deck'],
   ['front-raise', 'Vuelos frontales con disco', 'elevacion frontal disco'],
   ['french-press', 'Tríceps francés con mancuerna', 'triceps frances c manc'],
   ['leg-extension', 'Sillón de cuádriceps', 'extension cuadriceps'],
@@ -90,11 +90,12 @@ export type Day = { id: string; title: string; exercises: Exercise[] }
 export type RoutineVersion = { name: string; version: number; source: string; days: Day[] }
 export type Routine = RoutineVersion & { archived?: boolean; cover?: number; photo?: string; history?: RoutineVersion[]; rotateAB?: boolean }
 export type Session = {
+  setCounts?: Record<string, number>
   title: string; exercises: Exercise[]; started: number; ended?: number;
   date: string; scheduleId?: string; cycleId?: string; dayId?: string; routineId?: string; routineVersion?: number; weeklyTarget?: number; deload?: boolean; companion?: string; companionXpAtStart?: number; incomplete?: boolean; omitted?: string[]; restUntil?: number; pausedRest?: number;
 }
 export type PerformedSet = { sessionId: string; exerciseId: string; reps: number; kg: number | null; done: boolean; created: number; slot?: number; rpe?: number; rir?: number; notes?: string; type?: Exercise['type'] }
-export type Profile = { petNames?: Record<string, string>; sharedRoutineIds?: string[]; name: string; unit: 'kg' | 'lb'; theme: 'dark' | 'light'; weekStart: number; weeklyGoal?: number; reminderTime?: string; loadIncrementKg?: number; timezone: string; companion: string; onboarded?: boolean; starter?: string; weightKg?: number; cycle?: { id: string; routineId: string; skipped: string[]; startedOn?: string; order?: string[] }; purchases?: string[]; equipped?: string; petGear?: Record<string, string | null>; petPlans?: PetPlan[]; petOutfits?: Record<string, Record<string, string | null>> }
+export type Profile = { giftEvents?: import('./daily-gift').GiftEvent[]; petNames?: Record<string, string>; sharedRoutineIds?: string[]; name: string; unit: 'kg' | 'lb'; theme: 'dark' | 'light'; weekStart: number; weeklyGoal?: number; reminderTime?: string; loadIncrementKg?: number; timezone: string; companion: string; onboarded?: boolean; starter?: string; weightKg?: number; cycle?: { id: string; routineId: string; skipped: string[]; startedOn?: string; order?: string[] }; purchases?: string[]; equipped?: string; petGear?: Record<string, string | null>; petPlans?: PetPlan[]; petOutfits?: Record<string, Record<string, string | null>> }
 export type Schedule = { date: string; title: string; exercises: Exercise[]; routineId: string; version: number; skipped?: boolean }
 
 export const uid = () => crypto.randomUUID()

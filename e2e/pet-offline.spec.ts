@@ -44,6 +44,7 @@ test('la demostración del dragón queda offline sin cambiar la mascota de la se
   await expect(demo).toHaveAttribute('data-companion', 'Dragón')
   await expect(demo).toHaveAttribute('data-pet-training', 'deadlift')
   await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Sugerido/ }).click()
   await page.getByRole('button', { name: 'Registrar serie 1', exact: true }).click()
   await page.getByRole('button', { name: 'Finalizar entrenamiento' }).click()
   await expect(page.getByRole('status', { name: '+25 EXP · +20 de oro' })).toBeVisible()

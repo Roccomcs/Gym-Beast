@@ -18,7 +18,7 @@
     "check:release": "node scripts/check-release.mjs",
     "check:published": "node scripts/check-published.mjs",
     "accounts:admin": "node scripts/accounts-admin.mjs",
-    "test:wardrobe": "playwright test --config playwright.wardrobe.config.ts --workers=1",
+    "test:art-review": "playwright test --config playwright.art-review.config.ts --workers=1",
     "test:pets": "playwright test --config playwright.pets.config.ts --workers=1"
   },
   "repository": {

@@ -64,6 +64,7 @@ test('repetir Fuerza base alterna la semana sin modificar las tres sesiones ante
   await page.getByRole('button',{name:'Usar rutina',exact:true}).click()
   for(let day=0;day<3;day++){
     await page.getByRole('button',{name:'Empezar',exact:true}).click()
+    await page.getByRole('dialog').getByRole('button', { name: /Sugerido/ }).click()
     await expect(page.locator('.exercise-session')).toHaveCount(3)
     for(const exercise of await page.locator('.exercise-session').all()) await exercise.getByRole('button',{name:'Registrar serie 1',exact:true}).click()
     await page.getByRole('button',{name:'Finalizar entrenamiento',exact:true}).click()
@@ -71,6 +72,7 @@ test('repetir Fuerza base alterna la semana sin modificar las tres sesiones ante
   }
   await page.getByRole('button',{name:'Repetir ciclo',exact:true}).click()
   await page.getByRole('button',{name:'Empezar',exact:true}).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Sugerido/ }).click()
   await expect(page.locator('.exercise-session h2').nth(1)).toHaveText('Press militar con barra')
   const earlier=await page.evaluate(async()=>{
     const database=await new Promise<IDBDatabase>(resolve=>{const r=indexedDB.open('gymbeast');r.onsuccess=()=>resolve(r.result)})

@@ -1,7 +1,7 @@
 import {parseRoutine,exerciseSchema,uid,type Day,type Exercise,type Routine} from './domain'
 import {gymExercise} from './gym-exercises'
 import {anatomy} from './library'
-export const builderCategories=['Todos','Pecho','Espalda','Piernas','Hombros','Bíceps','Tríceps','Core','Cardio','Mis ejercicios'] as const
+export const builderCategories=['Todos','Pecho','Espalda','Piernas','Hombros','Bíceps','Tríceps','Antebrazos','Core','Cardio','Mis ejercicios'] as const
 export function routineIdentity(days:number){return {name:days===3?'Rutina básica':days===4?'Rutina intermedia':days>=5?'Rutina avanzada':`Rutina de ${days} ${days===1?'día':'días'}`,cover:days>=5?13:days===4?12:11}}
 export const newBuilderDay=(index:number):Day=>({id:uid(),title:'Día '+index,exercises:[]})
 export function builderExercise(name:string,unit:'kg'|'lb'):Exercise{

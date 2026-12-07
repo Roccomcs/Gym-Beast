@@ -24,7 +24,7 @@ function LateReward() {
   useMotionVisibility()
   return <><button onClick={() => confirm(true)}>Confirmar premio</button>
     <PetCelebration owner="preview" sessionId="late-reward" name="Dragón" xp={confirmed ? 300 : 275}
-      before={275} eligible confirmed={confirmed} outfit={[]}/></>
+      before={275} eligible confirmed={confirmed}/></>
 }
 
 export function previewLateReward() {
@@ -51,7 +51,7 @@ export function previewTraining(name: string, xp: number, exercise: string | nul
   const element = document.createElement('div')
   document.body.replaceChildren(element)
   createRoot(element).render(<main style={{ width: '100%', maxWidth: 390, padding: 16 }}>
-    {celebrate ? <PetCelebration owner="preview" sessionId="test-session" confirmed name={name} xp={xp} before={xp - 25} eligible outfit={[]}/>
+    {celebrate ? <PetCelebration owner="preview" sessionId="test-session" confirmed name={name} xp={xp} before={xp - 25} eligible/>
       : <PetTraining name={name} xp={xp} exercise={exercise}/>}
   </main>)
 }

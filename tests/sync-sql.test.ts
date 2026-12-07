@@ -4,8 +4,9 @@ import { createSyncDatabase, asAccount } from './sync-database'
 
 const first = '00000000-0000-0000-0000-000000000201'
 const second = '00000000-0000-0000-0000-000000000202'
+const giftOwner = '00000000-0000-0000-0000-000000000209'
 let db: PGlite
-beforeAll(async () => { db = await createSyncDatabase([first, second]) }, 15000)
+beforeAll(async () => { db = await createSyncDatabase([first, second, giftOwner]) }, 15000)
 afterAll(() => db.close())
 function operation(kind: string, id: string, data: object | null, base = 0, action = 'put') {
   return { op: crypto.randomUUID(), kind, id, data, base, action }
@@ -89,9 +90,9 @@ it('revierte XP y oro al borrar una sesión y deja compensaciones verificables',
 
 it('respalda y restaura identidad de registros, compras, saldo y premios de forma idempotente', async () => {
   await push(second, [operation('profile', 'self', { name: 'Antes', companion: 'Dragón', starter: 'Dragón' })])
-  for (let day = 0; day < 4; day++) await push(second, [operation('session', 'backup-' + day, workout('backup-' + day)),
+  for (let day = 0; day < 8; day++) await push(second, [operation('session', 'backup-' + day, workout('backup-' + day)),
     operation('set', 'backup-set-' + day, performed('backup-' + day))])
-  await asAccount(db, second, () => db.exec("select public.buy_pet_good('gym-cap')"))
+  await asAccount(db, second, () => db.exec("select public.buy_pet_good('pet-tiger')"))
   // Preserve decimal values after a PostgreSQL → JSON → JavaScript round trip.
   await db.query("update public.training_items set data=jsonb_set(data,'{weightKg}','70.00') where owner=$1 and kind='profile'", [second])
   const snapshot = (await db.query<{ backup: unknown }>('select public.export_account_backup($1) as backup', [second])).rows[0].backup
@@ -103,7 +104,7 @@ it('respalda y restaura identidad de registros, compras, saldo y premios de form
   await db.query('select public.restore_account_backup($1,$2,$3)', [second, op, snapshot])
   expect((await db.query('select revision from public.sync_heads where owner=$1', [second])).rows).toEqual(revision)
   expect((await db.query("select data->>'name' as name from public.training_items where owner=$1 and kind='profile'", [second])).rows).toEqual([{ name: 'Antes' }])
-  expect((await db.query('select sum(xp)::int as xp,sum(gold)::int as gold from public.wallet_ledger where owner=$1', [second])).rows).toEqual([{ xp: 125, gold: 15 }])
+  expect((await db.query('select sum(xp)::int as xp,sum(gold)::int as gold from public.wallet_ledger where owner=$1', [second])).rows).toEqual([{ xp: 250, gold: 0 }])
   await asAccount(db, second, async () => {
     await expect(db.query('select public.export_account_backup($1)', [first])).rejects.toThrow(/permission denied/)
     await expect(db.query('select public.restore_account_backup($1,$2,$3)', [second, op, snapshot])).rejects.toThrow(/permission denied/)
@@ -143,4 +144,31 @@ it('la migración conserva el saldo confirmado y publica los premios anteriores'
       expect(page.changes.map(row => row.id)).toEqual(expect.arrayContaining(['old-session', 'mission:1']))
     })
   } finally { await upgraded.close() }
+})
+
+it('limita el regalo a 24 horas y protege el inventario de pociones', async () => {
+  const owner = giftOwner
+  const profile = { name: 'Ruleta', companion: 'Dragón', starter: 'Dragón' }
+  await push(owner, [operation('profile', 'self', profile)])
+  for (let index=0; index<12; index++) await push(owner, [
+    operation('session', 'gift-test-' + index, workout('gift-test-' + index)),
+    operation('set', 'gift-test-set-' + index, performed('gift-test-' + index)),
+  ])
+  const action = (name: string, potion?: string) => asAccount(db, owner, async () =>
+    (await db.query<{ result: { kind: string; id: string } }>(
+      "select public.daily_gift_action($1,'Dragón',$2) result", [name, potion ?? null])).rows[0].result)
+  const gift = await action('claim')
+  expect(gift.id).toBeTruthy()
+  await expect(action('claim')).rejects.toThrow(/cooling down/)
+  expect((await action('potion-buy', 'small')).kind).toBe('potion-buy')
+  expect((await action('heal', 'small')).kind).toBe('heal')
+  expect((await action('potion-buy', 'xp-small')).kind).toBe('potion-buy')
+  expect((await action('heal', 'xp-small')).kind).toBe('potion-xp')
+  await expect(action('heal', gift.kind === 'large' ? 'medium' : 'large')).rejects.toThrow(/Potion unavailable/)
+  const { rows } = await db.query<{ data: { giftEvents: { id: string }[] }; version: number }>(
+    "select data, version from public.training_items where owner=$1 and kind='profile'", [owner])
+  await push(owner, [operation('profile', 'self', { ...profile, giftEvents: [] }, rows[0].version)])
+  const stored = await db.query<{ history: { id: string }[] }>(
+    "select data->'giftEvents' history from public.training_items where owner=$1 and kind='profile'", [owner])
+  expect(stored.rows[0].history[0].id).toBe(gift.id)
 })

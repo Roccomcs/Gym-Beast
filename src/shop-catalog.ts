@@ -37,3 +37,7 @@ export function outfitFor(profile: EquipmentProfile, name: string) {
   }
   return []
 }
+
+export function biomeArt(id: string) {
+  return id === 'dragon' ? '/habitat.jpg' : '/habitat-' + id + '.webp'
+}

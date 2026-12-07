@@ -269,8 +269,8 @@ nav { border-width:2px 0 0; }
 @keyframes reward-tile { from { opacity:0; transform:translateY(22px) scale(.75); } }
 .quick-set { display:grid; grid-template-columns:1.4rem minmax(0,1fr) minmax(0,1fr) 2.75rem; align-items:end; gap:.35rem; margin:.45rem 0; }
 .quick-set label { min-width:0; }.quick-set input { min-width:0; }.quick-index { align-self:end; padding-bottom:.6rem; text-align:center; }
-.quick-set button { padding:0; display:grid; place-items:center; }.quick-set-done { border-left:2px solid var(--focus); }
-.quick-set-done button { color:var(--focus); }.workout-set-count { font-weight:700; }.finish-workout { width:100%; }
+.quick-set button { padding:0; display:grid; place-items:center; }
+.quick-set button[aria-pressed="true"] { background:#327858; border-color:#71c899; color:#fff; }.workout-set-count { font-weight:700; }.finish-workout { width:100%; }
 .my-routine { padding:.65rem; margin:.7rem 0; border:1px solid var(--line); background:var(--raised); }
 .my-routine > .program-cover,.routine-photo { display:block; width:100%; max-height:13rem; aspect-ratio:16 / 8; object-fit:cover; margin-bottom:.65rem; }
 .routine-actions { margin:.55rem 0; }.routine-actions button { margin-inline-end:auto; }
@@ -585,3 +585,13 @@ h1[tabindex="-1"]:focus { outline:none; }
 .account-password { position:relative; display:block; }
 .account-password input { width:100%; padding-inline-end:3rem; }
 .account-password button.secondary { position:absolute; inset-block:0; inset-inline-end:0; display:grid; place-items:center; width:44px; padding:0; border:0; box-shadow:none; background:transparent; color:#e4c9f3; }
+
+
+.workout-day-picker { width:min(92vw,28rem); max-height:86dvh; overflow:auto; margin:auto; color:var(--text); }
+.workout-day-picker::backdrop { background:#000a; }
+.workout-day-picker ul { display:grid; gap:.45rem; padding:0; list-style:none; margin:.8rem 0; }
+.workout-day-picker li button { width:100%; text-align:left; display:flex; justify-content:space-between; gap:.6rem; align-items:center; }
+.workout-day-picker small { flex:none; color:var(--focus); }
+
+
+.workout-series-controls { display:flex; gap:.5rem; flex-wrap:wrap; }

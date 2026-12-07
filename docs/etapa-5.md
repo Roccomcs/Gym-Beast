@@ -64,7 +64,7 @@ El contenido siguiente describe la entrega parcial del 18/11. Sus pendientes de 
 - npm run build: correcto. Persiste el aviso de tamaño del JavaScript principal; optimización pendiente de etapa 10.
 - npm test: 112 casos correctos.
 - npm run test:e2e: 19 recorridos correctos (Chromium, entorno local).
-- npx playwright test --config playwright.wardrobe.config.ts e2e/wardrobe/training.spec.ts --workers=1: 2 recorridos correctos; seis combinaciones revisadas a 320/390 px, movimiento reducido, preparación y festejo/evolución omitible.
+- npx playwright test --config playwright.art-review.config.ts e2e/art-review/training.spec.ts --workers=1: 2 recorridos correctos; seis combinaciones revisadas a 320/390 px, movimiento reducido, preparación y festejo/evolución omitible.
 - Capturas de las seis combinaciones inspeccionadas; ejemplos conservados en docs/qa/etapa-5/demostraciones.
 - La inspección visual de esta entrega corresponde a Cría. Las otras edades están incorporadas en las láminas, pero requieren revisión visual individual de todas las poses antes de aprobarlas.
 

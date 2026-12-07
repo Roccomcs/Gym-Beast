@@ -22,6 +22,7 @@ test('elige calentamiento, fuerza y finalización desde el catálogo y los conse
  await page.getByRole('button',{name:'Usar rutina',exact:true}).click()
  await expect(page.getByText('Imágenes listas sin conexión',{exact:true})).toBeVisible({timeout:30000})
  await page.getByRole('button',{name:'Empezar',exact:true}).click()
+ await page.getByRole('dialog').getByRole('button', { name: /Sugerido/ }).click()
  const cards=page.locator('.exercise-session')
  await expect(cards).toHaveCount(3)
  await expect(cards.nth(0).getByLabel('kg',{exact:true})).toHaveCount(0)

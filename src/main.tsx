@@ -10,6 +10,7 @@ import { api, clearAccount, db, list, local, save, sessionKey, sync } from './st
 import { dateKey, weekDates, uid, type Profile, type Routine } from './domain'
 import { initialVitals, petProgress } from './pet-progress'
 import { recordPetPlan } from './weekly-plan'
+import { DailyGift } from './daily-gift-view'
 import { HomePets } from './home-pets'
 import {Onboarding} from './onboarding'
 import { ProfileSettings } from './profile-settings'
@@ -166,8 +167,15 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
   const routine = original && cycle?.order ? {
     ...original, days: [...original.days].sort((a, b) => cycle.order!.indexOf(a.id) - cycle.order!.indexOf(b.id)),
   } : original
-  const index = routine?.days.findIndex(day => !cycle?.skipped.includes(day.id) &&
-    !completed.some(item => item.data.cycleId === cycle?.id && item.data.dayId === day.id && !item.data.incomplete)) ?? -1
+  const cycleSessions = completed.filter(item => item.data.cycleId === cycle?.id && !item.data.incomplete && item.data.dayId)
+  const completedDays = new Set(cycleSessions.map(item => item.data.dayId))
+  const latestDay = cycleSessions.reduce<typeof cycleSessions[number] | undefined>((latest, entry) =>
+    !latest || entry.data.ended! > latest.data.ended! ? entry : latest, undefined)
+  const days = routine?.days ?? []
+  const lastIndex = days.findIndex(day => day.id === latestDay?.data.dayId)
+  const index = days.map((_, offset) => (lastIndex + 1 + offset) % days.length)
+    .find(position => !completedDays.has(days[position].id) && !cycle?.skipped.includes(days[position].id)) ?? -1
+  const dayPicker = useRef<HTMLDialogElement>(null)
   const nextDay = routine?.days[index]
   const week = weekDates(date, 1)
   const eligibleSessions = completed.filter(item => !item.data.incomplete)
@@ -177,8 +185,8 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
   const petPlans = useMemo(() => profile.petPlans ?? (cycle?.startedOn && target
     ? [{ from: cycle.startedOn, target, companion: profile.companion }] : []),
   [profile.petPlans, cycle?.startedOn, target, profile.companion])
-  const pets = useMemo(() => petProgress(date, profile.timezone, profile.companion, petPlans, sessions, schedules, rewards),
-    [date, profile.timezone, profile.companion, petPlans, sessions, schedules, rewards])
+  const pets = useMemo(() => petProgress(date, profile.timezone, profile.companion, petPlans, sessions, schedules, rewards, profile.giftEvents),
+    [date, profile.timezone, profile.companion, petPlans, sessions, schedules, rewards, profile.giftEvents])
   const { xp: petXp } = pets.get(profile.companion) ?? initialVitals
   const offlineArt=useOfflineRoutineArt(owner,profile,routine,active?.data)
   useScreenFocus(pathname+':'+!!profile.onboarded+':'+!!syncState?.initialized,hash)
@@ -210,12 +218,12 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
       document.removeEventListener('visibilitychange', refresh)
     }
   }, [owner, operations.length])
-  async function start(scheduleId?: string) {
+  async function start(scheduleId?: string, dayId?: string) {
     if (active) { navigate('/sesion/' + active.id); return }
     if (starting.current) return
     const schedule = scheduleId ? schedules.find(item => item.id === scheduleId)?.data : undefined
-    const day = scheduleId ? schedule : nextDay
-    if (!day) return
+    const day = scheduleId ? schedule : dayId ? days.find(entry => entry.id === dayId) : nextDay
+    if (!day || (dayId && (completedDays.has(dayId) || cycle?.skipped.includes(dayId)))) return
     if (scheduleId && completed.some(item => item.data.scheduleId === scheduleId && !item.data.incomplete)) {
       setStatus('Este turno ya está completado.')
       return
@@ -225,7 +233,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
       const id = uid()
       await save(owner, 'session', id, {
         title: day.title, exercises: day.exercises, started: Date.now(), date: schedule?.date ?? date, scheduleId,
-        cycleId: scheduleId ? undefined : cycle?.id, dayId: scheduleId ? undefined : nextDay?.id, routineId: scheduleId ? undefined : cycle?.routineId, routineVersion: scheduleId ? undefined : routine?.version, weeklyTarget: routine?.days.length, companion: profile.companion, companionXpAtStart: petXp,
+        cycleId: scheduleId ? undefined : cycle?.id, dayId: scheduleId ? undefined : dayId ?? nextDay?.id, routineId: scheduleId ? undefined : cycle?.routineId, routineVersion: scheduleId ? undefined : routine?.version, weeklyTarget: routine?.days.length, companion: profile.companion, companionXpAtStart: petXp,
       })
       navigate('/sesion/' + id)
     } catch { setStatus('No pudimos iniciar el entrenamiento.') }
@@ -270,8 +278,26 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
   if (!profile.onboarded) return <main><Onboarding profile={draft?.profile ?? profile}
     checkpoint={next => { void db.onboarding.put({ owner, profile: next }).catch(() => undefined) }}
     save={async next => { await save(owner, 'profile', 'self', next); await db.onboarding.delete(owner); navigate('/') }} /></main>
+  function chooseWorkout() {
+    if (active) navigate('/sesion/' + active.id)
+    else if (nextDay) dayPicker.current?.showModal()
+    else if (today.length) void start(today[0].id)
+    else navigate('/entrenar')
+  }
   const editorProps = { owner, date, weekStart: 1, unit: profile.unit, start }
   return <>
+    <dialog ref={dayPicker} className="panel workout-day-picker" aria-labelledby="workout-day-heading">
+      <h2 id="workout-day-heading">Elegí qué día entrenar</h2>
+      <ul>{days.map((day, position) => {
+        const done = completedDays.has(day.id)
+        const skipped = cycle?.skipped.includes(day.id)
+        return <li key={day.id}><button className="secondary" type="button" disabled={done || skipped}
+          onClick={() => { dayPicker.current?.close(); void start(undefined, day.id) }}>
+          {day.title}<small>{done ? '✓ Completado' : skipped ? 'Saltado' : position === index ? 'Sugerido' : ''}</small>
+        </button></li>
+      })}</ul>
+      <form method="dialog"><button className="secondary">Cerrar</button></form>
+    </dialog>
     <main>
       {available && !active && <button className="secondary" onClick={() => void update(true)}>Actualizar GymBeast</button>}
       {operations.filter(item => item.rejected || item.conflict).map(item => <SyncIssue key={item.op} operation={item}/>)}
@@ -279,7 +305,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
         <Route index element={<>
           <p className="eyebrow"><CalendarDays size={16} /> {new Date(date + 'T12:00:00Z').toLocaleDateString('es-AR', { dateStyle: 'full', timeZone: 'UTC' })}</p>
           <h1>{profile.name ? 'Hola, ' + profile.name : 'Tu entrenamiento'}</h1>
-          <HomePets profile={profile} pets={pets}/>
+          <HomePets profile={profile} pets={pets} potionOwner={owner} gift={<DailyGift key={owner} owner={owner} profile={profile}/>}/>
           {completedToday && !active ? <section className="panel hero">
             <h2>¡Felicitaciones! Ya entrenaste hoy</h2>
             <p>Completaste {completedToday.data.title}.</p>
@@ -287,7 +313,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
             <p className="eyebrow">{active ? 'EN CURSO' : 'PLAN DE HOY'}</p>
             <h2>{active?.data.title ?? nextDay?.title ?? today[0]?.data.title ?? 'Tu próximo entrenamiento'}</h2>
             {!active && !nextDay && !today.length && <p>Asigná una rutina al día de hoy para empezar.</p>}
-            <button onClick={() => active ? navigate('/sesion/' + active.id) : nextDay ? void start() : today.length ? void start(today[0].id) : navigate('/entrenar')}>
+            <button onClick={chooseWorkout}>
               {active ? 'Continuar entrenamiento' : nextDay || today.length ? 'Empezar entrenamiento' : 'Preparar entrenamiento'}
             </button>
           </section>}
@@ -296,7 +322,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
         </>} />
         <Route path="/entrenar" element={<Train routine={routine} index={index} active={active?.data.title}
           offlineArt={offlineArt.status} retryArt={offlineArt.retry}
-          companion={active?.data.companion ?? profile.companion} xp={active?.data.companionXpAtStart ?? petXp} activeExercises={active?.data.exercises.map(exercise => exercise.catalogId)} start={() => void start()}
+          companion={active?.data.companion ?? profile.companion} xp={active?.data.companionXpAtStart ?? petXp} activeExercises={active?.data.exercises.map(exercise => exercise.catalogId)} start={chooseWorkout}
           repeat={() => { if (cycle) void import('./routine-cycle').then(module=>module.repeatCycle(owner,cycle.id,date)).catch(() => setStatus('No pudimos repetir el ciclo.')) }} />} />
         <Route path="/rutinas" element={<ProgramLibrary routines={routines} activate={activate} updateCover={(id, routine) => save(owner, 'routine', id, routine)} />} />
         <Route path="/editor" element={<Navigate to="/editor/manual" replace/>} />

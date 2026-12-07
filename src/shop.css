@@ -98,7 +98,6 @@
 .shop-grid .shop-row { background:#271735e8; border-color:#aa8069; gap:.2rem; }
 .shop-grid h3,.shop-grid .shop-price,.shop-grid small { color:#fff0dc; }
 .shop-display { border:0; aspect-ratio:1.75; background:radial-gradient(ellipse at 50% 67%,#ba72ba70,transparent 70%); }
-.shop-display .good-art { width:54%; }
 .shop-grid button:not(.secondary) { color:#341f30; background:#ffca82; border-color:#ffdfaa; }
 .shop-pages { width:fit-content; max-width:100%; margin:.3rem auto 0; border-radius:999px; background:#21152be8; }
 /* In the habitat, each piece follows the angle and proportions of the sprite. */
@@ -129,7 +128,6 @@
 .shop-grid .shop-row { padding:.3rem; }
 .shop-grid h3 { font-size:.8rem; }
 .shop-display { aspect-ratio:auto; height:clamp(48px,9svh,85px); }
-.shop-display .good-art { height:100%; width:auto; max-width:75%; }
 .shop-pages { padding:0 .4rem; }
 .shop-team-picker button { flex-basis:40px; width:40px; height:40px; min-height:40px; }
 .shop-team-picker { margin-top:.2rem; }
@@ -155,7 +153,7 @@ main:has(.magic-shop) {
 .shop-fitting-stage { position:relative; pointer-events:none; overflow-x:clip; }
 .shop-familiar { position:absolute; right:0; bottom:4%; width:clamp(76px,23vw,100px); height:90px; display:grid; place-items:center; animation:buddy-roam 7s ease-in-out infinite; }
 .shop-familiar>.dragon-stage { width:100%; transform:scale(2); }
-.shop-familiar>.fitted-accessory { width:85%; }
+.shop-familiar>.familiar-art { width:85%; }
 @media(prefers-reduced-motion:reduce) { .shop-familiar { animation:none; } }
 @media(max-height:730px) { .shop-display { height:42px; }.shop-fitting-stage { height:155px; }.shop-team { min-height:155px; }.shop-grid h3 { margin:.1rem 0; }.shop-grid .shop-row { gap:.1rem; } }
 .shop-fitting-stage > .dragon-stage[data-form="0"] {
@@ -180,3 +178,33 @@ main:has(.magic-shop) {
 }
 .shop-team-picker button { display:grid; place-items:center; flex-basis:44px; width:44px; min-height:44px; box-shadow:none; }
 .shop-team-picker button[aria-pressed=true] { background:#49314f; }
+
+.shop-biome-art { width:100%; height:100%; object-fit:cover; }
+
+.shop-display > .familiar-art { height:85%; width:auto; max-width:75%; }
+
+.shop-potions { width:100%; grid-auto-rows:auto; } .shop-potions .shop-row[data-potion] { min-height:0; } .shop-potions .shop-display { color:#d292fa; } .shop-potions [data-potion=small] .shop-display { color:#92e5b4; } .shop-potions [data-potion=large] .shop-display { color:#ffca64; }
+
+/* Keep the stage close to the products and align the artwork within each sprite cell. */
+.shop-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+.shop-filters button { min-height:52px; justify-content:center; gap:.45rem; font-size:.88rem; }
+.shop-filters .prize-png { width:30px; flex:none; }
+.shop-balance .prize-png { width:22px; }
+.shop-price .prize-png { width:15px; }
+.shop-team { flex:0 0 auto; justify-content:flex-start; min-height:0; }
+.shop-fitting-stage > .dragon-stage:is([data-form="1"],[data-form="2"]) {
+  width:min(100%,310px);
+  transform:translateY(-22px);
+}
+.shop-fitting-stage > .dragon-stage[data-form="1"][data-companion="Ajolote"] { transform:translateY(-34px); }
+.shop-fitting-stage > .dragon-stage[data-form="1"][data-companion="Oso"] { transform:translateY(-8px); }
+.shop-fitting-stage > .dragon-stage:is([data-form="3"],[data-form="4"],[data-form="5"]) {
+  width:min(100%,250px,32svh);
+  transform:translateY(-4px);
+}
+.shop-masthead { flex-wrap:nowrap; }
+.shop-masthead h1 { font-size:clamp(.8rem,3.55vw,1.18rem); }
+.shop-tools { margin-bottom:.55rem; }
+.shop-display { height:clamp(42px,8svh,72px); }
+.shop-fitting-stage { height:clamp(145px,22svh,190px); }
+.shop-display .dragon-stage { width:clamp(42px,8svh,72px); height:100%; }

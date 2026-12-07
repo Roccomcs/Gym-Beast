@@ -274,7 +274,7 @@
   animation:buddy-roam 7s ease-in-out infinite;
 }
 .habitat-buddy .buddy-reaction { display:grid; place-items:center; width:100%; height:100%; }
-.habitat-buddy .fitted-accessory { width:76%; }
+.habitat-buddy .familiar-art { width:76%; }
 .habitat-buddy .dragon-stage { width:100%; transform:scale(2); }
 .habitat-buddy[data-buddy-art="fish"] .dragon-stage,.habitat-buddy[data-buddy-art="tiger"] .dragon-stage {
   background-size:300% 200%; pointer-events:none;
