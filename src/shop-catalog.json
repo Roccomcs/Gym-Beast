@@ -208,5 +208,405 @@
     "primary": "",
     "secondary": "",
     "pattern": ""
+  },
+  {
+    "id": "egg:Grifo",
+    "name": "Huevo de grifo",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Quimera",
+    "name": "Huevo de quimera",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Minotauro",
+    "name": "Huevo de minotauro",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Cerbero",
+    "name": "Huevo de cerbero",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Kitsune",
+    "name": "Huevo de kitsune",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Golem de cristal",
+    "name": "Huevo de golem de cristal",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Tortuga volcánica",
+    "name": "Huevo de tortuga volcánica",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Serpiente emplumada",
+    "name": "Huevo de serpiente emplumada",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Escorpión lunar",
+    "name": "Huevo de escorpión lunar",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Ciervo astral",
+    "name": "Huevo de ciervo astral",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Mantarraya celeste",
+    "name": "Huevo de mantarraya celeste",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Kraken abisal",
+    "name": "Huevo de kraken abisal",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "egg:Rinoceronte de obsidiana",
+    "name": "Huevo de rinoceronte de obsidiana",
+    "price": 260,
+    "slot": "egg",
+    "art": "egg",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:murcielago-de-amatista",
+    "name": "Murciélago de amatista",
+    "price": 220,
+    "slot": "buddy",
+    "art": "murcielago-de-amatista",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:luciernaga-dorada",
+    "name": "Luciérnaga dorada",
+    "price": 220,
+    "slot": "buddy",
+    "art": "luciernaga-dorada",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:hongo-saltarin",
+    "name": "Hongo saltarín",
+    "price": 220,
+    "slot": "buddy",
+    "art": "hongo-saltarin",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:mini-fantasma",
+    "name": "Mini fantasma",
+    "price": 220,
+    "slot": "buddy",
+    "art": "mini-fantasma",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:buho-de-bolsillo",
+    "name": "Búho de bolsillo",
+    "price": 220,
+    "slot": "buddy",
+    "art": "buho-de-bolsillo",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:erizo-de-cristal",
+    "name": "Erizo de cristal",
+    "price": 220,
+    "slot": "buddy",
+    "art": "erizo-de-cristal",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:caracol-runico",
+    "name": "Caracol rúnico",
+    "price": 220,
+    "slot": "buddy",
+    "art": "caracol-runico",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:abeja-reina-mini",
+    "name": "Abeja reina mini",
+    "price": 220,
+    "slot": "buddy",
+    "art": "abeja-reina-mini",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:pinguino-de-escarcha",
+    "name": "Pingüino de escarcha",
+    "price": 220,
+    "slot": "buddy",
+    "art": "pinguino-de-escarcha",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:camaleon-arcoiris",
+    "name": "Camaleón arcoíris",
+    "price": 220,
+    "slot": "buddy",
+    "art": "camaleon-arcoiris",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:mini-mantis",
+    "name": "Mini mantis",
+    "price": 220,
+    "slot": "buddy",
+    "art": "mini-mantis",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:cangrejo-pirata",
+    "name": "Cangrejo pirata",
+    "price": 220,
+    "slot": "buddy",
+    "art": "cangrejo-pirata",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:medusa-de-nube",
+    "name": "Medusa de nube",
+    "price": 220,
+    "slot": "buddy",
+    "art": "medusa-de-nube",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:semilla-caminante",
+    "name": "Semilla caminante",
+    "price": 220,
+    "slot": "buddy",
+    "art": "semilla-caminante",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "buddy:slime-mosaico",
+    "name": "Slime mosaico",
+    "price": 220,
+    "slot": "buddy",
+    "art": "slime-mosaico",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:biblioteca-encantada",
+    "name": "Biblioteca encantada",
+    "price": 180,
+    "slot": "biome",
+    "art": "biblioteca-encantada",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:forja-volcanica",
+    "name": "Forja volcánica",
+    "price": 180,
+    "slot": "biome",
+    "art": "forja-volcanica",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:jardin-de-cerezos",
+    "name": "Jardín de cerezos",
+    "price": 180,
+    "slot": "biome",
+    "art": "jardin-de-cerezos",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:arrecife-abisal",
+    "name": "Arrecife abisal",
+    "price": 180,
+    "slot": "biome",
+    "art": "arrecife-abisal",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:glaciar-boreal",
+    "name": "Glaciar boreal",
+    "price": 180,
+    "slot": "biome",
+    "art": "glaciar-boreal",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:desierto-de-vidrio",
+    "name": "Desierto de vidrio",
+    "price": 180,
+    "slot": "biome",
+    "art": "desierto-de-vidrio",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:bosque-de-hongos-gigantes",
+    "name": "Bosque de hongos gigantes",
+    "price": 180,
+    "slot": "biome",
+    "art": "bosque-de-hongos-gigantes",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:castillo-entre-nubes",
+    "name": "Castillo entre nubes",
+    "price": 180,
+    "slot": "biome",
+    "art": "castillo-entre-nubes",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:ruinas-submarinas",
+    "name": "Ruinas submarinas",
+    "price": 180,
+    "slot": "biome",
+    "art": "ruinas-submarinas",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:pantano-de-luciernagas",
+    "name": "Pantano de luciérnagas",
+    "price": 180,
+    "slot": "biome",
+    "art": "pantano-de-luciernagas",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:templo-de-obsidiana",
+    "name": "Templo de obsidiana",
+    "price": 180,
+    "slot": "biome",
+    "art": "templo-de-obsidiana",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
+  },
+  {
+    "id": "biome:observatorio-astral",
+    "name": "Observatorio astral",
+    "price": 180,
+    "slot": "biome",
+    "art": "observatorio-astral",
+    "primary": "#c995f9",
+    "secondary": "#f1d1ff",
+    "pattern": ""
   }
 ]

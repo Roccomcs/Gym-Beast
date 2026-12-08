@@ -2,12 +2,15 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { X } from 'lucide-react'
 import type { Profile } from './domain'
 import { dailyInterval, giftAction, lastGift, prizeChoices, prizeLabel, type GiftEvent } from './daily-gift'
+import { Companion } from './companion'
+import { FamiliarArt } from './familiar-art'
+import { biomeArt, goods } from './shop-catalog'
 import { PrizeArt } from './prize-art'
 import './daily-gift.css'
 
-const colors = { gold:'#8b4d24', xp:'#284c77', small:'#623248', medium:'#79324c', large:'#5c243c',
+const colors = { 'gold-small': "#805329", 'gold-medium': "#935f27", 'gold-large': "#734b21", 'xp-small': "#284766", 'xp-medium': "#294c78", 'xp-large': "#34447a", gold:'#8b4d24', xp:'#284c77', small:'#623248', medium:'#79324c', large:'#5c243c',
   life:'#912e52', buddy:'#305c60', biome:'#284875', egg:'#594282' }
-const labels = { gold: 'Oro', xp: 'EXP', life: 'Vida', small: 'Poción pequeña', medium: 'Poción mediana', large: 'Poción grande',
+const labels = { 'gold-small': "Poción de oro pequeña", 'gold-medium': "Poción de oro mediana", 'gold-large': "Poción de oro grande", 'xp-small': "Poción de EXP pequeña", 'xp-medium': "Poción de EXP mediana", 'xp-large': "Poción de EXP grande", gold: 'Oro', xp: 'EXP', life: 'Vida', small: 'Poción pequeña', medium: 'Poción mediana', large: 'Poción grande',
   buddy: 'Familiar', biome: 'Bioma', egg: 'Personaje' }
 
 export function DailyGift({ owner, profile }: { owner: string; profile: Profile }) {
@@ -23,10 +26,12 @@ export function DailyGift({ owner, profile }: { owner: string; profile: Profile 
   const [duration, setDuration] = useState(0)
   const drag = useRef<{ id: number; last: number; at: number; angle: number; speed: number } | null>(null)
   const [wheel, setWheel] = useState(() => prizeChoices(profile))
+  const prizeItem = goods.find(item => item.id === won?.item)
   const previous = lastGift(profile.giftEvents ?? [])
   const last = Math.max(previous?.at ?? 0, won?.at ?? 0)
   const remaining = Math.max(0, Math.ceil((last + dailyInterval - now) / 1000))
-  const clock = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
+  const days = Math.floor(remaining / 86400)
+  const clock = (days ? days + 'd ' : '') + [Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60]
     .map(value => String(value).padStart(2, '0')).join(':')
   useEffect(() => {
     const tick = () => setNow(Date.now())
@@ -115,16 +120,16 @@ export function DailyGift({ owner, profile }: { owner: string; profile: Profile 
 
   return <>
     <button ref={giftButton} className="daily-gift-trigger" type="button" data-ready={!remaining} onClick={open}
-      aria-label={remaining ? 'Regalo diario, disponible en ' + clock : 'Regalo diario disponible'}>
+      aria-label={remaining ? 'Regalo semanal, disponible en ' + clock : 'Regalo semanal disponible'}>
       <span className="gift-frames" aria-hidden="true">
         {[0, 1, 2].map(frame => <img key={frame} src={'/rewards/gift-frame-' + frame + '.png'} alt="" draggable={false}/>)}
       </span>{remaining > 0 && <span className="daily-gift-countdown">{clock}</span>}
     </button>
     <dialog ref={modal} className="daily-gift-dialog" aria-labelledby="daily-gift-title"
       onCancel={event => { if (spinning) event.preventDefault() }} onClose={() => giftButton.current?.focus()}>
-      <header><h2 id="daily-gift-title">Regalo diario</h2><button type="button" disabled={spinning} aria-label="Cerrar regalo diario" onClick={() => modal.current?.close()}><X/></button></header>
+      <header><h2 id="daily-gift-title">Regalo semanal</h2><button type="button" disabled={spinning} aria-label="Cerrar regalo semanal" onClick={() => modal.current?.close()}><X/></button></header>
       <div className="daily-wheel-rim" hidden={!!won} role="button" tabIndex={locked ? -1 : 0}
-        aria-label="Ruleta del regalo diario" aria-disabled={locked}
+        aria-label="Ruleta del regalo semanal" aria-disabled={locked}
         onKeyDown={event => {
           if (locked || event.repeat || !['Enter', ' '].includes(event.key)) return
           event.preventDefault()
@@ -157,7 +162,10 @@ export function DailyGift({ owner, profile }: { owner: string; profile: Profile 
         {won ? <section className="daily-prize-wrap daily-prize-popout">
           <span className="daily-sparks" aria-hidden="true">{Array.from({ length: 8 }, (_, index) =>
             <span key={index} style={{ transform: 'rotate(' + index * 45 + 'deg)' }}/>)}</span>
-          <div className="daily-prize-art"><PrizeArt kind={won.kind as keyof typeof colors}/></div>
+          <div className="daily-prize-art">{prizeItem?.slot === 'egg' ? <Companion name={prizeItem.id.slice(4)} xp={0}/>
+            : prizeItem?.slot === 'buddy' ? <FamiliarArt item={prizeItem}/>
+            : prizeItem?.slot === 'biome' ? <img className="prize-png" src={biomeArt(prizeItem.art)} alt=""/>
+            : <PrizeArt kind={won.kind as keyof typeof colors}/>}</div>
           <h3>¡Premio conseguido!</h3>
           <p className="daily-prize">{prizeLabel(won)}</p>
           <button type="button" onClick={() => modal.current?.close()}>Aceptar</button>

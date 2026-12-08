@@ -9,6 +9,7 @@ export function FamiliarArt({ item }: { item: ShopGood }) {
   const ink = '#281627'
   const shine = '#fff0c8'
   if (item.art === 'fish' || item.art === 'tiger') return <Companion name={item.art === 'fish' ? 'Ajolote' : 'Tigre'} stage="bebé"/>
+  if (item.id.startsWith('buddy:')) return <img className="familiar-art" src={'/familiars/' + item.art + '.webp'} alt=""/>
   let drawing
   switch (item.art) {
     case 'flame':

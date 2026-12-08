@@ -56,7 +56,7 @@ export function PotionBag({ owner, profile, health }: { owner: string; profile: 
         <ul>{inventory.map(({ potion, count }) => <li key={potion.id}>
           <button type="button" className="secondary potion-bag-item" data-potion-effect={potion.effect} aria-pressed={selected?.id === potion.id}
             disabled={busy || refreshing || (potion.effect === 'life' && health >= 100)} onClick={() => setSelected(potion)}>
-            <PrizeArt kind={potion.art}/><span><strong>{potion.name}</strong><small>+{potion.amount} {potion.effect === 'life' ? 'de vida' : 'EXP'}{potion.effect === 'life' && health >= 100 ? ' · Vida llena' : ''}</small></span><b>×{count}</b>
+            <PrizeArt kind={potion.effect === 'life' ? potion.art : potion.id as Extract<typeof potion.id, `gold-${string}` | `xp-${string}`>}/><span><strong>{potion.name}</strong><small>+{potion.amount} {potion.effect === 'life' ? 'de vida' : potion.effect === 'gold' ? 'de oro' : 'EXP'}{potion.effect === 'life' && health >= 100 ? ' · Vida llena' : ''}</small></span><b>×{count}</b>
           </button>
         </li>)}</ul>}
       {error && <p role="alert">{error}</p>}
@@ -68,7 +68,7 @@ export function PotionBag({ owner, profile, health }: { owner: string; profile: 
       <span className="potion-particles" aria-hidden="true">{[-2,-1,0,1,2].map((spark, index) =>
         <span key={spark} style={{ left: 50 + spark * 12 + '%', animationDelay: .5 + index * .07 + 's' }}>
           {effect.potion.effect === 'life' ? '♥' : '✦'}</span>)}</span>
-      <span className="potion-result" role="status">+{effect.amount} {effect.potion.effect === 'life' ? 'de vida' : 'EXP'}</span>
+      <span className="potion-result" role="status">+{effect.amount} {effect.potion.effect === 'life' ? 'de vida' : effect.potion.effect === 'gold' ? 'de oro' : 'EXP'}</span>
     </div>}
   </>
 }

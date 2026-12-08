@@ -50,7 +50,8 @@ export function PetShop({ owner, profile, rewards, pets, petPlans, date, target 
   const familiar = activeOutfit.find(item => item.slot === 'buddy')
   const visible = goods.filter(item => item.id !== 'egg:' + initial && item.slot === filters[filter].slot)
   const showingPotions = filters[filter].slot === 'potion'
-  const productCount = showingPotions ? potions.length : visible.length
+  const shopPotions = potions.filter(potion => potion.price > 0)
+  const productCount = showingPotions ? shopPotions.length : visible.length
   const pages = Array.from({ length: Math.ceil(productCount / 4) }, (_, index) => index * 4)
   function selectPage(index: number) {
     if (shelf.current) shelf.current.scrollLeft = index * shelf.current.clientWidth
@@ -173,7 +174,7 @@ export function PetShop({ owner, profile, rewards, pets, petPlans, date, target 
         setPage(Math.round(strip.scrollLeft / strip.clientWidth))
       }}>
         {pages.map(offset => <div className={showingPotions ? "shop-grid shop-potions" : "shop-grid"} key={offset}>
-        {showingPotions ? potions.slice(offset, offset + 4).map(potion => {
+        {showingPotions ? shopPotions.slice(offset, offset + 4).map(potion => {
           const count = potionCount(profile.giftEvents ?? [], potion.id)
           return <article className="shop-row" key={potion.id} data-potion={potion.id} data-potion-effect={potion.effect}>
             <div className="shop-display"><PrizeArt kind={potion.art}/></div>
