@@ -61,10 +61,9 @@ export function petProgress(today: string, zone: string, companion: string, plan
     if (!status.missed) continue
     const name = status.plan?.companion ?? companion
     const current = pets.get(name) ?? initialVitals
-    if (current.health === 0) continue
     const health = Math.max(0, current.health - 50)
     const xp = health === 0 ? companionStages[Math.max(0, stageIndex(current.xp) - 1)].xp : current.xp
-    pets.set(name, { xp, health })
+    pets.set(name, { xp, health: health === 0 ? 100 : health })
   }
   return pets
 }

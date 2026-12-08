@@ -14,8 +14,8 @@ function clock(seconds: number) {
 const sameMovement = (a: Exercise, b: Exercise) => a.mode === b.mode && (a.measure ?? 'reps') === (b.measure ?? 'reps') &&
   (a.catalogId ? a.catalogId === b.catalogId : a.custom ? a.custom.id === b.custom?.id : a.name.trim().toLowerCase() === b.name.trim().toLowerCase())
 
-export function Workout({ owner, profile, sessions, sets, rewards, pets }: {
-  owner: string; profile: Profile; sessions: Item<'session'>[]; sets: Item<'set'>[]; rewards: Reward[]; pets: Map<string, PetVitals>
+export function Workout({ owner, profile, sessions, sets, rewards, pets, changeDay }: {
+  owner: string; profile: Profile; sessions: Item<'session'>[]; sets: Item<'set'>[]; rewards: Reward[]; pets: Map<string, PetVitals>; changeDay?: () => void
 }) {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -175,6 +175,7 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets }: {
 
   const remaining = Math.max(0, Math.ceil(((session.restUntil ?? 0) - now) / 1000))
   return <>
+    {changeDay && <button type="button" className="secondary" onClick={changeDay}>‹ Elegir otro día</button>}
     <p className="eyebrow">EN CURSO · {clock(elapsed)}</p><h1>{session.title}</h1>
 
     {session.deload && <p className="eyebrow">Sesión de descarga</p>}

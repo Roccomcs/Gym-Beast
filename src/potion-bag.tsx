@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 import type { Profile } from './domain'
-import { giftAction, potionCount, potions, type Potion } from './daily-gift'
+import { giftAction, potionCount, potions, refreshGiftInventory, type Potion } from './daily-gift'
 import { PrizeArt } from './prize-art'
 import './potion-bag.css'
 
@@ -13,6 +13,7 @@ export function PotionBag({ owner, profile, health }: { owner: string; profile: 
   const [busy, setBusy] = useState(false)
   const [selected, setSelected] = useState<Potion>()
   const [effect, setEffect] = useState<{ potion: Potion; amount: number; id: string }>()
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
   const inventory = potions.map(potion => ({ potion, count: potionCount(profile.giftEvents ?? [], potion.id) }))
     .filter(entry => entry.count > 0)
@@ -42,16 +43,19 @@ export function PotionBag({ owner, profile, health }: { owner: string; profile: 
       setSelected(undefined)
       setError('')
       dialog.current?.showModal()
+      setRefreshing(true)
+      void refreshGiftInventory(owner).catch(() => setError('No pudimos actualizar la bolsa. Mostramos el inventario guardado.'))
+        .finally(() => setRefreshing(false))
     }}><img src="/rewards/potion-bag-0.png" alt="" draggable={false}/>{inventory.length > 0 && <span>{inventory.reduce((sum, item) => sum + item.count, 0)}</span>}</button>
     <dialog ref={dialog} className="potion-bag-drawer" aria-labelledby="potion-bag-title"
       onCancel={event => { if (busy) event.preventDefault() }} onClose={() => trigger.current?.focus()}>
       <header><span className="potion-bag-art" aria-hidden="true"><img src="/rewards/potion-bag-0.png" alt=""/><img src="/rewards/potion-bag-1.png" alt=""/></span><div><h2 id="potion-bag-title">Bolsa de pociones</h2><p>Para {companion}</p></div>
         <button type="button" className="secondary" aria-label="Cerrar bolsa" disabled={busy} onClick={() => dialog.current?.close()}><X aria-hidden="true"/></button>
       </header>
-      {inventory.length === 0 ? <p>Todavía no tenés pociones. <Link to="/tienda" onClick={() => dialog.current?.close()}>Ir a la tienda</Link></p> :
+      {refreshing && inventory.length === 0 ? <p role="status">Actualizando bolsa…</p> : inventory.length === 0 ? <p>Todavía no tenés pociones. <Link to="/tienda" onClick={() => dialog.current?.close()}>Ir a la tienda</Link></p> :
         <ul>{inventory.map(({ potion, count }) => <li key={potion.id}>
           <button type="button" className="secondary potion-bag-item" data-potion-effect={potion.effect} aria-pressed={selected?.id === potion.id}
-            disabled={busy || (potion.effect === 'life' && health >= 100)} onClick={() => setSelected(potion)}>
+            disabled={busy || refreshing || (potion.effect === 'life' && health >= 100)} onClick={() => setSelected(potion)}>
             <PrizeArt kind={potion.art}/><span><strong>{potion.name}</strong><small>+{potion.amount} {potion.effect === 'life' ? 'de vida' : 'EXP'}{potion.effect === 'life' && health >= 100 ? ' · Vida llena' : ''}</small></span><b>×{count}</b>
           </button>
         </li>)}</ul>}

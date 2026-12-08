@@ -23,14 +23,14 @@ it('llega a Titán en la sesión 130 con cinco entrenamientos por semana', () =>
   expect(evaluate(dates[129], sessions)).toEqual({ xp: 3250, health: 100 })
 })
 
-it('descuenta vida al cerrar la semana y recupera únicamente al evolucionar', () => {
+it('descuenta vida al cerrar la semana y restaura la vida tras bajar de etapa', () => {
   const sessions = [session('2026-01-05'), session('2026-01-12'), session('2026-01-19'), session('2026-01-20')]
   const rewards = [reward(sessions[0].id, 1500), reward(sessions[1].id), reward(sessions[2].id), reward(sessions[3].id, 775)]
   expect(evaluate('2026-01-11', sessions.slice(0, 1), rewards.slice(0, 1))).toEqual({ xp: 1500, health: 100 })
   expect(evaluate('2026-01-12', sessions.slice(0, 2), rewards.slice(0, 2))).toEqual({ xp: 1525, health: 50 })
-  expect(evaluate('2026-01-19', sessions.slice(0, 3), rewards.slice(0, 3))).toEqual({ xp: 725, health: 0 })
+  expect(evaluate('2026-01-19', sessions.slice(0, 3), rewards.slice(0, 3))).toEqual({ xp: 725, health: 100 })
   expect(evaluate('2026-01-20', sessions, rewards)).toEqual({ xp: 1500, health: 100 })
-  expect(evaluate('2026-01-26', sessions.slice(0, 2), rewards.slice(0, 2))).toEqual({ xp: 700, health: 0 })
+  expect(evaluate('2026-01-26', sessions.slice(0, 2), rewards.slice(0, 2))).toEqual({ xp: 700, health: 50 })
 })
 
 it('respeta un calendario explícito con un descanso y excluye el entrenamiento incompleto', () => {

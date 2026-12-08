@@ -48,18 +48,26 @@ export function DailyGift({ owner, profile }: { owner: string; profile: Profile 
     busy.current = true
     setSpinning(true)
     setMessage('')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const direction = velocity < 0 ? -1 : 1
+    const lead = reduced ? origin : origin + direction * 270
+    if (!reduced) {
+      setDuration(700)
+      setAngle(lead)
+    }
     try {
-      const event = await giftAction(owner, 'claim', profile.companion)
+      const [event] = await Promise.all([
+        giftAction(owner, 'claim', profile.companion),
+        new Promise(resolve => window.setTimeout(resolve, reduced ? 0 : 180)),
+      ])
       const index = wheel.findIndex(choice => choice.kind === event.kind)
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const target = -(Math.max(index, 0) + .5) * 360 / wheel.length
-      const direction = velocity < 0 ? -1 : 1
       const strength = Math.min(1, Math.abs(velocity) / .9)
       const turns = 1 + Math.round(6 * strength)
-      const remainder = ((direction * (target - origin) % 360) + 360) % 360
+      const remainder = ((direction * (target - lead) % 360) + 360) % 360
       const travelTime = reduced ? 0 : 1050 + Math.round(2550 * strength)
       setDuration(travelTime)
-      setAngle(origin + direction * (turns * 360 + remainder))
+      setAngle(lead + direction * (turns * 360 + remainder))
       timeout.current = window.setTimeout(() => {
         setWon(event)
         setNow(Date.now())
@@ -77,12 +85,15 @@ export function DailyGift({ owner, profile }: { owner: string; profile: Profile 
   const locked = spinning || remaining > 0 || !!won
   function pointerAngle(event: PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
-    return Math.atan2(event.clientY - rect.top - rect.height / 2, event.clientX - rect.left - rect.width / 2) * 180 / Math.PI
+    const x = event.clientX - rect.left - rect.width / 2
+    const y = event.clientY - rect.top - rect.height / 2
+    return Math.hypot(x, y) < rect.width * .12 ? null : Math.atan2(y, x) * 180 / Math.PI
   }
   function move(event: PointerEvent<HTMLDivElement>) {
     const gesture = drag.current
     if (!gesture || event.pointerId !== gesture.id) return
     const next = pointerAngle(event)
+    if (next === null) return
     const delta = ((next - gesture.last + 540) % 360) - 180
     if (!delta) return
     const speed = delta / Math.max(8, event.timeStamp - gesture.at)
@@ -112,7 +123,7 @@ export function DailyGift({ owner, profile }: { owner: string; profile: Profile 
     <dialog ref={modal} className="daily-gift-dialog" aria-labelledby="daily-gift-title"
       onCancel={event => { if (spinning) event.preventDefault() }} onClose={() => giftButton.current?.focus()}>
       <header><h2 id="daily-gift-title">Regalo diario</h2><button type="button" disabled={spinning} aria-label="Cerrar regalo diario" onClick={() => modal.current?.close()}><X/></button></header>
-      <div className="daily-wheel-rim" role="button" tabIndex={locked ? -1 : 0}
+      <div className="daily-wheel-rim" hidden={!!won} role="button" tabIndex={locked ? -1 : 0}
         aria-label="Ruleta del regalo diario" aria-disabled={locked}
         onKeyDown={event => {
           if (locked || event.repeat || !['Enter', ' '].includes(event.key)) return
@@ -121,8 +132,10 @@ export function DailyGift({ owner, profile }: { owner: string; profile: Profile 
         }}
         onPointerDown={event => {
           if (locked || drag.current || event.button !== 0) return
+          const last = pointerAngle(event)
+          if (last === null) return
           event.currentTarget.setPointerCapture(event.pointerId)
-          drag.current = { id: event.pointerId, last: pointerAngle(event), at: event.timeStamp, angle: 0, speed: 0 }
+          drag.current = { id: event.pointerId, last, at: event.timeStamp, angle: 0, speed: 0 }
           setDuration(0)
         }}
         onPointerMove={move} onPointerUp={release} onLostPointerCapture={event => {
@@ -141,11 +154,14 @@ export function DailyGift({ owner, profile }: { owner: string; profile: Profile 
         <span className="daily-wheel-hub"><PrizeArt kind="gold"/></span>
       </div>
       <div className="daily-gift-result" aria-live="polite">
-        {won ? <div className="daily-prize-wrap">
+        {won ? <section className="daily-prize-wrap daily-prize-popout">
           <span className="daily-sparks" aria-hidden="true">{Array.from({ length: 8 }, (_, index) =>
             <span key={index} style={{ transform: 'rotate(' + index * 45 + 'deg)' }}/>)}</span>
-          <p className="daily-prize"><PrizeArt kind={won.kind as keyof typeof colors}/>{prizeLabel(won)}</p>
-        </div> :
+          <div className="daily-prize-art"><PrizeArt kind={won.kind as keyof typeof colors}/></div>
+          <h3>¡Premio conseguido!</h3>
+          <p className="daily-prize">{prizeLabel(won)}</p>
+          <button type="button" onClick={() => modal.current?.close()}>Aceptar</button>
+        </section> :
           spinning ? <p>Girando…</p> : remaining > 0 ? <p>Próximo regalo en {clock}</p> : null}
       </div>
       {!won && !spinning && remaining > 0 && previous && <p className="daily-last-prize">Último premio · {prizeLabel(previous)}</p>}

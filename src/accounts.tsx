@@ -35,7 +35,7 @@ function PasswordField({ label, name, autoComplete, disabled }: {
   </span></label>
 }
 
-export function AccountForm({ onSuccess }: { onSuccess: () => void }) {
+export function AccountForm({ onSuccess, onLocalTest }: { onSuccess: () => void; onLocalTest?: () => void }) {
   const [register, setRegister] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -78,6 +78,7 @@ export function AccountForm({ onSuccess }: { onSuccess: () => void }) {
       <button disabled={busy || !api}>{busy ? 'Un momento…' : register ? 'Crear mi cuenta' : 'Iniciar sesión'}</button>
       {message && <p className="account-error" role="alert">{message}</p>}
     </form>
+    {import.meta.env.DEV && onLocalTest && <button type="button" className="secondary" disabled={busy} onClick={onLocalTest}>Entrar en modo de prueba</button>}
   </section>
 }
 

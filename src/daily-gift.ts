@@ -47,17 +47,53 @@ export function localGiftDelta(profile: Profile) {
     event.kind === 'potion-buy' ? -(event.amount ?? 0) : 0), 0)
 }
 
+async function mergeGiftEvents(owner: string, events: GiftEvent[]) {
+  if (events.length === 0) return
+  await db.transaction('rw', db.items, async () => {
+    const row = await db.items.get([owner, 'profile', 'self'])
+    if (!row) return
+    const profile = row.data as Profile
+    const merged = new Map((profile.giftEvents ?? []).map(event => [event.id, event]))
+    for (const event of events) merged.set(event.id, event)
+    if (merged.size === (profile.giftEvents ?? []).length) return
+    const purchases = new Set(profile.purchases)
+    for (const event of events) if (event.item && ['egg','buddy','biome'].includes(event.kind)) purchases.add(event.item)
+    await db.items.put({ ...row, data: { ...profile, purchases: [...purchases],
+      giftEvents: [...merged.values()].sort((a,b) => a.at - b.at || a.id.localeCompare(b.id)) } })
+  })
+}
+
+export async function refreshGiftInventory(owner: string) {
+  if (owner === local || !api || !navigator.onLine) return
+  const { data: auth } = await api.auth.getSession()
+  if (auth.session?.user.id !== owner) return
+  const { data, error } = await api.rpc('sync_record', { p_kind: 'profile', p_id: 'self' })
+  if (error) throw error
+  await mergeGiftEvents(owner, (data?.data as Profile | undefined)?.giftEvents ?? [])
+}
+
 export async function giftAction(owner: string, action: GiftAction, companion: string, potion?: Potion, balance?: (profile: Profile) => Promise<number>) {
   if (owner !== local) {
     if (!api || !navigator.onLine) throw new Error('Conectate para usar el regalo diario y las pociones.')
-    await sync(owner)
+    const { data: auth } = await api.auth.getSession()
+    if (auth.session?.user.id !== owner) throw new Error('Volvé a iniciar sesión para usar este premio.')
     const result = await api.rpc('daily_gift_action', { p_action: action, p_companion: companion, p_potion: potion?.id ?? null })
     if (result.error?.code === 'PGRST202') {
       throw new Error('El regalo diario y las pociones todavía no están habilitados para cuentas sincronizadas.')
     }
+    if (result.error?.message === 'Gift cooling down') {
+      await refreshGiftInventory(owner).catch(() => undefined)
+      throw new Error('Ya reclamaste el regalo. Revisá el contador.')
+    }
+    if (result.error?.message === 'Potion unavailable') {
+      await refreshGiftInventory(owner).catch(() => undefined)
+      throw new Error('Esa poción ya no está disponible en tu bolsa.')
+    }
     if (result.error || !result.data) throw new Error('No pudimos confirmar el regalo o la poción. Revisá tu conexión y tu saldo.')
+    const event = result.data as GiftEvent
+    await mergeGiftEvents(owner, [event]).catch(() => undefined)
     void sync(owner).catch(() => undefined)
-    return result.data as GiftEvent
+    return event
   }
   return db.transaction('rw', db.items, async () => {
     const row = await db.items.get([owner, 'profile', 'self'])

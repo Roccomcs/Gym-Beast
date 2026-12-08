@@ -121,7 +121,12 @@ function Root() {
   }
   if (!ready) return <main>Abriendo GymBeast…</main>
   if (passwordUser && owner !== local) return <main><PasswordForm username={passwordUser} forced onExit={exit}/></main>
-  if (!owner) return <AccessScreen><AccountForm onSuccess={() => navigate('/', { replace: true })}/></AccessScreen>
+  if (!owner) return <AccessScreen><AccountForm onSuccess={() => navigate('/', { replace: true })}
+    onLocalTest={import.meta.env.DEV ? () => {
+      localStorage.setItem(sessionKey, local)
+      setOwner(local)
+      navigate('/', { replace: true })
+    } : undefined}/></AccessScreen>
   return <Dashboard key={owner} owner={owner} exit={exit} />
 }
 
@@ -176,6 +181,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
   const index = days.map((_, offset) => (lastIndex + 1 + offset) % days.length)
     .find(position => !completedDays.has(days[position].id) && !cycle?.skipped.includes(days[position].id)) ?? -1
   const dayPicker = useRef<HTMLDialogElement>(null)
+  const canChangeDay = !!active && !!routine && active.data.cycleId === cycle?.id && !sets.some(row => row.data.sessionId === active.id)
   const nextDay = routine?.days[index]
   const week = weekDates(date, 1)
   const eligibleSessions = completed.filter(item => !item.data.incomplete)
@@ -219,7 +225,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
     }
   }, [owner, operations.length])
   async function start(scheduleId?: string, dayId?: string) {
-    if (active) { navigate('/sesion/' + active.id); return }
+    if (active && (!dayId || !canChangeDay || dayId === active.data.dayId)) { navigate('/sesion/' + active.id); return }
     if (starting.current) return
     const schedule = scheduleId ? schedules.find(item => item.id === scheduleId)?.data : undefined
     const day = scheduleId ? schedule : dayId ? days.find(entry => entry.id === dayId) : nextDay
@@ -230,7 +236,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
     }
     starting.current = true
     try {
-      const id = uid()
+      const id = active?.id ?? uid()
       await save(owner, 'session', id, {
         title: day.title, exercises: day.exercises, started: Date.now(), date: schedule?.date ?? date, scheduleId,
         cycleId: scheduleId ? undefined : cycle?.id, dayId: scheduleId ? undefined : dayId ?? nextDay?.id, routineId: scheduleId ? undefined : cycle?.routineId, routineVersion: scheduleId ? undefined : routine?.version, weeklyTarget: routine?.days.length, companion: profile.companion, companionXpAtStart: petXp,
@@ -279,8 +285,8 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
     checkpoint={next => { void db.onboarding.put({ owner, profile: next }).catch(() => undefined) }}
     save={async next => { await save(owner, 'profile', 'self', next); await db.onboarding.delete(owner); navigate('/') }} /></main>
   function chooseWorkout() {
-    if (active) navigate('/sesion/' + active.id)
-    else if (nextDay) dayPicker.current?.showModal()
+    if (active && !canChangeDay) navigate('/sesion/' + active.id)
+    else if (nextDay || canChangeDay) dayPicker.current?.showModal()
     else if (today.length) void start(today[0].id)
     else navigate('/entrenar')
   }
@@ -314,13 +320,13 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
             <h2>{active?.data.title ?? nextDay?.title ?? today[0]?.data.title ?? 'Tu próximo entrenamiento'}</h2>
             {!active && !nextDay && !today.length && <p>Asigná una rutina al día de hoy para empezar.</p>}
             <button onClick={chooseWorkout}>
-              {active ? 'Continuar entrenamiento' : nextDay || today.length ? 'Empezar entrenamiento' : 'Preparar entrenamiento'}
+              {active && !canChangeDay ? 'Continuar entrenamiento' : nextDay || today.length ? 'Empezar entrenamiento' : 'Preparar entrenamiento'}
             </button>
           </section>}
           <div className="stats"><section className="panel"><p>Sesiones esta semana</p><strong>{weekCount}</strong></section>
             <section className="panel"><p>Sesiones totales</p><strong>{completed.length}</strong></section></div>
         </>} />
-        <Route path="/entrenar" element={<Train routine={routine} index={index} active={active?.data.title}
+        <Route path="/entrenar" element={<Train routine={routine} index={index} active={canChangeDay ? undefined : active?.data.title}
           offlineArt={offlineArt.status} retryArt={offlineArt.retry}
           companion={active?.data.companion ?? profile.companion} xp={active?.data.companionXpAtStart ?? petXp} activeExercises={active?.data.exercises.map(exercise => exercise.catalogId)} start={chooseWorkout}
           repeat={() => { if (cycle) void import('./routine-cycle').then(module=>module.repeatCycle(owner,cycle.id,date)).catch(() => setStatus('No pudimos repetir el ciclo.')) }} />} />
@@ -332,7 +338,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
         <Route path="/ejercicios" element={<Library />} />
         <Route path="/mascotas" element={<PetShop owner={owner} profile={profile} rewards={rewards} pets={pets} petPlans={petPlans} date={date} target={target} />} />
         <Route path="/tienda" element={<PetShop owner={owner} profile={profile} rewards={rewards} pets={pets} petPlans={petPlans} date={date} target={target} />} />
-        <Route path="/sesion/:id" element={<Workout owner={owner} profile={profile} sessions={sessions} sets={sets} rewards={rewards} pets={pets} />} />
+        <Route path="/sesion/:id" element={<Workout owner={owner} profile={profile} sessions={sessions} sets={sets} rewards={rewards} pets={pets} changeDay={canChangeDay ? chooseWorkout : undefined} />} />
         <Route path="/progreso" element={<Progress sessions={completed} sets={sets} unit={profile.unit} today={date} weekStart={1} goal={routine?.days.length || 0} schedules={schedules} rewards={rewards} petPlans={petPlans} pending={owner!==local && operations.some(op=>op.kind==='session'||op.kind==='set')} />} />
         <Route path="/amigos" element={<Friends owner={owner} profile={profile} routines={routines} sessions={completed.filter(item => rewards.some(reward => reward.session_id === item.id && reward.occurrence))
           .slice(0, 15).map(item => ({ id: item.id, title: item.data.title + ' · ' + item.data.date }))}/>} />
