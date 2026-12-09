@@ -1,9 +1,10 @@
 import type { PetVitals } from './pet-progress'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Check, Coins, Sparkles } from 'lucide-react'
-import { toKg, fromKg, uid, type Exercise, type PerformedSet, type Profile } from './domain'
-import { recordSet, reduceWorkoutSets, save, local, type Item, type Reward } from './store'
+import { Check, Coins, Pencil, Sparkles } from 'lucide-react'
+import { builderExercise } from './routine-builder-model'
+import { catalog, reviseRoutine, type Routine, toKg, fromKg, uid, type Exercise, type PerformedSet, type Profile } from './domain'
+import { db, recordSet, reduceWorkoutSets, save, local, type Item, type Reward } from './store'
 import { ExerciseArt, ExerciseTargets } from './library'
 import { ExerciseDemonstration } from './movement'
 import { PetCelebration } from './pet-celebration'
@@ -44,6 +45,9 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets, changeD
       return pending.length===current.length?current:pending
     })
   },[sets])
+  const editor = useRef<HTMLDialogElement>(null)
+  const [editing, setEditing] = useState('')
+  const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const saving = useRef(false)
   const audio = useRef<AudioContext | null>(null)
@@ -118,6 +122,34 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets, changeD
     finally { saving.current = false; setBusy(false) }
   }
 
+  function replaceExercise(label: string) {
+    const replacement = builderExercise(label, profile.unit)
+    void run(async () => {
+      await db.transaction('rw', db.items, db.operations, db.syncState, db.tombstones, async () => {
+        const row = await db.items.get([owner, 'session', item!.id]) as Item<'session'> | undefined
+        if (!row || row.data.ended || !row.data.exercises.some(move => move.id === editing)) throw new Error()
+        const storedSets = await db.items.where({ owner, kind: 'set' }).toArray() as Item<'set'>[]
+        if (storedSets.some(set => set.data.sessionId === row.id && set.data.exerciseId === editing)) throw new Error()
+        const { routineId, dayId } = row.data
+        const plan = routineId && dayId ? await db.items.get([owner, 'routine', routineId]) : undefined
+        let routineVersion = row.data.routineVersion
+        if (plan) {
+          const current = plan.data as Routine
+          const days = current.days.map(day => day.id === dayId && day.exercises.some(move => move.id === editing)
+            ? { ...day, exercises: day.exercises.map(move => move.id === editing ? replacement : move) } : day)
+          if (days.some((day, index) => day !== current.days[index])) {
+            const updated = reviseRoutine(current, { ...current, days })
+            await save(owner, 'routine', plan.id, updated)
+            routineVersion = updated.version
+          }
+        }
+        await save(owner, 'session', row.id, { ...row.data, routineVersion,
+          exercises: row.data.exercises.map(move => move.id === editing ? replacement : move) })
+      })
+      editor.current?.close()
+    })
+  }
+
   function record(exercise: Exercise, index: number, count: number, event: FormEvent<HTMLFormElement>, existing?: Item<'set'>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
@@ -176,7 +208,27 @@ export function Workout({ owner, profile, sessions, sets, rewards, pets, changeD
   const remaining = Math.max(0, Math.ceil(((session.restUntil ?? 0) - now) / 1000))
   return <>
     {changeDay && <button type="button" className="secondary" onClick={changeDay}>‹ Elegir otro día</button>}
-    <p className="eyebrow">EN CURSO · {clock(elapsed)}</p><h1>{session.title}</h1>
+    <p className="eyebrow">EN CURSO · {clock(elapsed)}</p>
+    <div className="page-heading"><h1>{session.title}</h1>
+      <button className="secondary icon-action" type="button" aria-label="Editar rutina" title="Editar rutina"
+        onClick={() => { setEditing(''); setQuery(''); editor.current?.showModal() }}><Pencil size={17}/></button>
+    </div>
+    <dialog ref={editor} className="panel workout-day-picker" aria-labelledby="workout-edit-heading">
+      <h2 id="workout-edit-heading">Editar rutina</h2>
+      {editing ? <>
+        <label>Buscar reemplazo<input value={query} onChange={event => setQuery(event.target.value)}/></label>
+        <ul>{catalog.filter(([id, label]) => id !== session.exercises.find(move => move.id === editing)?.catalogId &&
+          label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(([id, label]) =>
+          <li key={id}><button type="button" className="secondary" disabled={busy} onClick={() => replaceExercise(label)}>{label}</button></li>)}</ul>
+        <button type="button" className="secondary" disabled={busy} onClick={() => setEditing('')}>Volver</button>
+      </> : <ul>{session.exercises.map(move => {
+        const locked = [...visibleSets.values()].some(set => set.data.exerciseId === move.id)
+        return <li key={move.id}><button type="button" className="secondary" disabled={locked}
+          onClick={() => { setQuery(''); setEditing(move.id) }}>{move.name}{locked && <small>Con series registradas</small>}</button></li>
+      })}</ul>}
+      {message && <p role="alert">{message}</p>}
+      <form method="dialog"><button className="secondary" disabled={busy}>Cerrar</button></form>
+    </dialog>
 
     {session.deload && <p className="eyebrow">Sesión de descarga</p>}
     {session.restUntil && <p className="workout-rest" role={remaining === 0 ? 'status' : undefined}>{remaining ? 'Descanso · ' + clock(remaining) : 'Descanso terminado'}</p>}

@@ -14,9 +14,9 @@ import { catalog, routineShareText, type Routine } from './domain'
 import type { Item } from './store'
 import {useScreenFocus} from './mobile-behavior'
 
-export function Train({ routine, index, active, companion, xp, activeExercises, start, repeat,offlineArt,retryArt }: {
+export function Train({ routine, index, active, companion, xp, activeExercises, start, repeat, restart,offlineArt,retryArt }: {
   routine?: Routine; index: number; active?: string; companion: string; xp: number;
-  activeExercises?: (string | null)[]; start: () => void; repeat: () => void;
+  activeExercises?: (string | null)[]; start: () => void; repeat: () => void; restart?: () => void;
   offlineArt?:'preparing'|'ready'|'unavailable';retryArt?:()=>void;
 }) {
   const day = routine?.days[index]
@@ -46,6 +46,7 @@ export function Train({ routine, index, active, companion, xp, activeExercises, 
         {exercise && xp >= 100 && <span className="training-coach-label">{demonstration.fallback && 'Dragón · '}{demoName}</span>}
       </div>
     </section>
+    {restart && <button className="secondary" type="button" onClick={restart}>Reiniciar rutina</button>}
   </>
 }
 

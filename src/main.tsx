@@ -184,6 +184,12 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
   const canChangeDay = !!active && !!routine && active.data.cycleId === cycle?.id && !sets.some(row => row.data.sessionId === active.id)
   const nextDay = routine?.days[index]
   const week = weekDates(date, 1)
+  const canRestartWeek = !active && !!nextDay && !!cycle?.startedOn && cycle.startedOn < week[0]
+  function restartWeek() {
+    if (!canRestartWeek || !cycle || !confirm('¿Empezar de nuevo desde el Día 1? Tus entrenamientos anteriores quedan guardados.')) return
+    changeCycle({ ...cycle, id: uid(), skipped: [], startedOn: date })
+    dayPicker.current?.close()
+  }
   const eligibleSessions = completed.filter(item => !item.data.incomplete)
   const weekCount = eligibleSessions.filter(item => week.includes(item.data.date)).length
   const completedToday = eligibleSessions.find(item => dateKey(new Date(item.data.ended!), profile.timezone) === date)
@@ -302,6 +308,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
           {day.title}<small>{done ? '✓ Completado' : skipped ? 'Saltado' : position === index ? 'Sugerido' : ''}</small>
         </button></li>
       })}</ul>
+      {canRestartWeek && <button className="secondary" type="button" onClick={restartWeek}>Reiniciar rutina</button>}
       <form method="dialog"><button className="secondary">Cerrar</button></form>
     </dialog>
     <main>
@@ -328,7 +335,7 @@ function Dashboard({ owner, exit }: { owner: string; exit: () => Promise<void> }
         </>} />
         <Route path="/entrenar" element={<Train routine={routine} index={index} active={canChangeDay ? undefined : active?.data.title}
           offlineArt={offlineArt.status} retryArt={offlineArt.retry}
-          companion={active?.data.companion ?? profile.companion} xp={active?.data.companionXpAtStart ?? petXp} activeExercises={active?.data.exercises.map(exercise => exercise.catalogId)} start={chooseWorkout}
+          companion={active?.data.companion ?? profile.companion} xp={active?.data.companionXpAtStart ?? petXp} activeExercises={active?.data.exercises.map(exercise => exercise.catalogId)} start={chooseWorkout} restart={canRestartWeek ? restartWeek : undefined}
           repeat={() => { if (cycle) void import('./routine-cycle').then(module=>module.repeatCycle(owner,cycle.id,date)).catch(() => setStatus('No pudimos repetir el ciclo.')) }} />} />
         <Route path="/rutinas" element={<ProgramLibrary routines={routines} activate={activate} updateCover={(id, routine) => save(owner, 'routine', id, routine)} />} />
         <Route path="/editor" element={<Navigate to="/editor/manual" replace/>} />
